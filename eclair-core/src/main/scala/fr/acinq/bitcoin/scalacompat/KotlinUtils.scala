@@ -86,8 +86,6 @@ object KotlinUtils {
 
   implicit def scala2kmp(input: TxOut): bitcoin.TxOut = new bitcoin.TxOut(input.amount, input.publicKeyScript)
 
-  implicit def scala2kmp(input: SpentOutputs): bitcoin.SpentOutputs = new bitcoin.SpentOutputs(input.outputs.map(scala2kmp).asJava)
-
   implicit def kmp2scala(input: bitcoin.Transaction): Transaction = Transaction(input.version, input.txIn.asScala.toList.map(kmp2scala), input.txOut.asScala.toList.map(kmp2scala), input.lockTime)
 
   implicit def scala2kmp(input: Transaction): bitcoin.Transaction = input.kmp

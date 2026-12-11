@@ -140,8 +140,6 @@ case class ScriptWitness(stack: Seq[ByteVector]) extends BtcSerializable[ScriptW
   override def serializer: BtcSerializer[ScriptWitness] = ScriptWitness
 }
 
-case class SpentOutputs(outputs: Seq[TxOut])
-
 object Transaction extends BtcSerializer[Transaction] {
   override def read(input: InputStream, protocolVersion: Long): Transaction = {
     val tx = fr.acinq.bitcoin.Transaction.read(InputStreamWrapper(input), protocolVersion)
@@ -236,13 +234,13 @@ case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTi
     ByteVector32(ByteVector.view(kmp.hashForSigning(inputIndex, previousOutputScript.toArrayUnsafe, sighashType)))
 
   /** Use this function when spending a taproot key path. */
-  def hashForSigningTaprootKeyPath(inputIndex: Int, inputs: SpentOutputs, sighashType: Int, annex_opt: Option[ByteVector] = None): ByteVector32 = {
-    kmp.hashForSigningTaprootKeyPath(inputIndex, inputs, sighashType, annex_opt.map(scala2kmp).orNull)
+  def hashForSigningTaprootKeyPath(inputIndex: Int, inputs: Seq[TxOut], sighashType: Int, annex_opt: Option[ByteVector] = None): ByteVector32 = {
+    kmp.hashForSigningTaprootKeyPath(inputIndex, spentOutputs(inputs), sighashType, annex_opt.map(scala2kmp).orNull)
   }
 
   /** Use this function when spending a taproot script path. */
-  def hashForSigningTaprootScriptPath(inputIndex: Int, inputs: SpentOutputs, sighashType: Int, tapleaf: ByteVector32, annex_opt: Option[ByteVector] = None): ByteVector32 = {
-    kmp.hashForSigningTaprootScriptPath(inputIndex, inputs, sighashType, scala2kmp(tapleaf), annex_opt.map(scala2kmp).orNull)
+  def hashForSigningTaprootScriptPath(inputIndex: Int, inputs: Seq[TxOut], sighashType: Int, tapleaf: ByteVector32, annex_opt: Option[ByteVector] = None): ByteVector32 = {
+    kmp.hashForSigningTaprootScriptPath(inputIndex, spentOutputs(inputs), sighashType, scala2kmp(tapleaf), annex_opt.map(scala2kmp).orNull)
   }
 
   /**
@@ -315,7 +313,7 @@ case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTi
    * @return the schnorr signature of this tx for this specific tx input.
    */
   def signInputTaprootKeyPath(privateKey: PrivateKey, inputIndex: Int, inputs: Seq[TxOut], sighashType: Int, scriptTree_opt: Option[ScriptTree], annex_opt: Option[ByteVector] = None, auxrand32: Option[ByteVector32] = None): ByteVector64 = {
-    kmp.signInputTaprootKeyPath(privateKey, inputIndex, SpentOutputs(inputs), sighashType, scriptTree_opt.map(scala2kmp).orNull, annex_opt.map(scala2kmp).orNull, auxrand32.map(scala2kmp).orNull)
+    kmp.signInputTaprootKeyPath(privateKey, inputIndex, spentOutputs(inputs), sighashType, scriptTree_opt.map(scala2kmp).orNull, annex_opt.map(scala2kmp).orNull, auxrand32.map(scala2kmp).orNull)
   }
 
   /**
@@ -329,7 +327,7 @@ case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTi
    * @return the schnorr signature of this tx for this specific tx input and the given script leaf.
    */
   def signInputTaprootScriptPath(privateKey: PrivateKey, inputIndex: Int, inputs: Seq[TxOut], sighashType: Int, tapleaf: ByteVector32, annex_opt: Option[ByteVector] = None, auxrand32: Option[ByteVector32] = None): ByteVector64 = {
-    kmp.signInputTaprootScriptPath(privateKey, inputIndex, SpentOutputs(inputs), sighashType, tapleaf, annex_opt.map(scala2kmp).orNull, auxrand32.map(scala2kmp).orNull)
+    kmp.signInputTaprootScriptPath(privateKey, inputIndex, spentOutputs(inputs), sighashType, tapleaf, annex_opt.map(scala2kmp).orNull, auxrand32.map(scala2kmp).orNull)
   }
 
   def isWitnessStandard(inputs: Map[OutPoint, TxOut]): Boolean = {
@@ -345,4 +343,6 @@ case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTi
   }
 
   override def serializer: BtcSerializer[Transaction] = Transaction
+
+  private def spentOutputs(inputs: Seq[TxOut]): bitcoin.SpentOutputs = new bitcoin.SpentOutputs(inputs.map(scala2kmp).asJava)
 }

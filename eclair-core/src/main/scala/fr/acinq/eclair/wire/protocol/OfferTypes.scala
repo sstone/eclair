@@ -18,7 +18,8 @@ package fr.acinq.eclair.wire.protocol
 
 import fr.acinq.bitcoin.Bech32
 import fr.acinq.bitcoin.scalacompat.Crypto.{PrivateKey, PublicKey, XonlyPublicKey}
-import fr.acinq.bitcoin.scalacompat.{Block, BlockHash, ByteVector32, ByteVector64, Crypto, LexicographicalOrdering}
+import fr.acinq.bitcoin.LexicographicalOrdering
+import fr.acinq.bitcoin.scalacompat.{Block, BlockHash, ByteVector32, ByteVector64, Crypto}
 import fr.acinq.eclair.crypto.Sphinx.RouteBlinding.BlindedRoute
 import fr.acinq.eclair.wire.protocol.CommonCodecs.varint
 import fr.acinq.eclair.wire.protocol.OnionRoutingCodecs.{ForbiddenTlv, InvalidTlvPayload, MissingRequiredTlv}
@@ -494,7 +495,7 @@ object OfferTypes {
         val k = i + previousPowerOfTwo(j - i)
         (merkleTree(i, k), merkleTree(k, j))
       }
-      if (LexicographicalOrdering.isLessThan(a, b)) {
+      if (LexicographicalOrdering.isLessThan(a.bytes.toArrayUnsafe, b.bytes.toArrayUnsafe)) {
         hash(ByteVector("LnBranch".getBytes), a ++ b)
       } else {
         hash(ByteVector("LnBranch".getBytes), b ++ a)

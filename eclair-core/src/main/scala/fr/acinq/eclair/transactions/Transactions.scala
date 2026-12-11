@@ -16,7 +16,7 @@
 
 package fr.acinq.eclair.transactions
 
-import fr.acinq.bitcoin.ScriptFlags
+import fr.acinq.bitcoin.{LexicographicalOrdering, ScriptFlags}
 import fr.acinq.bitcoin.SigHash._
 import fr.acinq.bitcoin.SigVersion._
 import fr.acinq.bitcoin.scalacompat.Crypto.{PrivateKey, PublicKey, TaprootTweak, XonlyPublicKey}
@@ -300,10 +300,10 @@ object Transactions {
             val data = tx.hashForSigning(inputIndex, redeemInfo.redeemScript, sighash, input.txOut.amount, SIGVERSION_WITNESS_V0)
             Crypto.verifySignature(data, sig, publicKey)
           case _: RedeemInfo.TaprootKeyPath =>
-            val data = tx.hashForSigningTaprootKeyPath(inputIndex, SpentOutputs(Seq(input.txOut)), sighash)
+            val data = tx.hashForSigningTaprootKeyPath(inputIndex, Seq(input.txOut), sighash)
             Crypto.verifySignatureSchnorr(data, sig, publicKey.xOnly)
           case s: RedeemInfo.TaprootScriptPath =>
-            val data = tx.hashForSigningTaprootScriptPath(inputIndex, SpentOutputs(Seq(input.txOut)), sighash, s.leafHash)
+            val data = tx.hashForSigningTaprootScriptPath(inputIndex, Seq(input.txOut), sighash, s.leafHash)
             Crypto.verifySignatureSchnorr(data, sig, publicKey.xOnly)
           case RedeemInfo.PayToAnchor => true
         }
@@ -408,12 +408,12 @@ object Transactions {
       val toLocalOutput_opt = if (toLocalAmount >= dustLimit) Some(TxOut(toLocalAmount, localScriptPubKey)) else None
       val toRemoteOutput_opt = if (toRemoteAmount >= dustLimit) Some(TxOut(toRemoteAmount, remoteScriptPubKey)) else None
 
-      val tx = LexicographicalOrdering.sort(Transaction(
+      val tx = kmp2scala(LexicographicalOrdering.sort(Transaction(
         version = 2,
         txIn = TxIn(input.outPoint, ByteVector.empty, sequence = 0xffffffffL) :: Nil,
         txOut = toLocalOutput_opt.toSeq ++ toRemoteOutput_opt.toSeq ++ Nil,
         lockTime = 0
-      ))
+      )))
       val toLocalOutput = findPubKeyScriptIndex(tx, localScriptPubKey).map(_.toLong).toOption
       ClosingTx(input, tx, toLocalOutput)
     }
@@ -1613,7 +1613,7 @@ object Transactions {
     // We may create multiple closing transactions based on which outputs may be included.
     (toLocalOutput_opt, toRemoteOutput_opt) match {
       case (Some(toLocalOutput), Some(toRemoteOutput)) =>
-        val txLocalAndRemote = LexicographicalOrdering.sort(txNoOutput.copy(txOut = Seq(toLocalOutput, toRemoteOutput)))
+        val txLocalAndRemote = kmp2scala(LexicographicalOrdering.sort(txNoOutput.copy(txOut = Seq(toLocalOutput, toRemoteOutput))))
         ClosingTxs(
           localAndRemote_opt = Some(ClosingTx(input, txLocalAndRemote, findPubKeyScriptIndex(txLocalAndRemote, localScriptPubKey).map(_.toLong).toOption)),
           // We also provide a version of the transaction without the remote output, which they may want to omit if not economical to spend.

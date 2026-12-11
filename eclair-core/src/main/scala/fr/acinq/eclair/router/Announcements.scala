@@ -17,7 +17,8 @@
 package fr.acinq.eclair.router
 
 import fr.acinq.bitcoin.scalacompat.Crypto.{PrivateKey, PublicKey, sha256, verifySignature}
-import fr.acinq.bitcoin.scalacompat.{BlockHash, ByteVector64, Crypto, LexicographicalOrdering}
+import fr.acinq.bitcoin.LexicographicalOrdering
+import fr.acinq.bitcoin.scalacompat.{BlockHash, ByteVector64, Crypto}
 import fr.acinq.eclair.wire.protocol._
 import fr.acinq.eclair.{CltvExpiryDelta, Feature, Features, MilliSatoshi, NodeFeature, RealShortChannelId, ShortChannelId, TimestampSecond, TimestampSecondLong, serializationResult}
 import scodec.bits.ByteVector
@@ -103,7 +104,7 @@ object Announcements {
    *
    * @return true if localNodeId is node1
    */
-  def isNode1(localNodeId: PublicKey, remoteNodeId: PublicKey): Boolean = LexicographicalOrdering.isLessThan(localNodeId.value, remoteNodeId.value)
+  def isNode1(localNodeId: PublicKey, remoteNodeId: PublicKey): Boolean = LexicographicalOrdering.isLessThan(localNodeId.value.toArrayUnsafe, remoteNodeId.value.toArrayUnsafe)
 
   /**
    * This method compares channel updates, ignoring fields that don't matter, like signature or timestamp

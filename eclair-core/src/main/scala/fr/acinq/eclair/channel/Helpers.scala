@@ -17,6 +17,7 @@
 package fr.acinq.eclair.channel
 
 import akka.event.{DiagnosticLoggingAdapter, LoggingAdapter}
+import fr.acinq.bitcoin.LexicographicalOrdering
 import fr.acinq.bitcoin.scalacompat.Crypto.{PrivateKey, PublicKey, sha256}
 import fr.acinq.bitcoin.scalacompat.Musig2.{IndividualNonce, LocalNonce}
 import fr.acinq.bitcoin.scalacompat._
@@ -318,7 +319,7 @@ object Helpers {
   /** Compute the channelId of a dual-funded channel. */
   def computeChannelId(openRevocationBasepoint: PublicKey, acceptRevocationBasepoint: PublicKey): ByteVector32 = {
     val bin = Seq(openRevocationBasepoint.value, acceptRevocationBasepoint.value)
-      .sortWith(LexicographicalOrdering.isLessThan)
+      .sortWith((a, b) => LexicographicalOrdering.isLessThan(a.toArrayUnsafe, b.toArrayUnsafe))
       .reduce(_ ++ _)
     Crypto.sha256(bin)
   }

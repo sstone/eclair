@@ -16,6 +16,7 @@
 
 package fr.acinq.eclair.transactions
 
+import fr.acinq.bitcoin.LexicographicalOrdering
 import fr.acinq.bitcoin.Script.LOCKTIME_THRESHOLD
 import fr.acinq.bitcoin.SigHash._
 import fr.acinq.bitcoin.TxIn.{SEQUENCE_LOCKTIME_DISABLE_FLAG, SEQUENCE_LOCKTIME_MASK, SEQUENCE_LOCKTIME_TYPE_FLAG}
@@ -40,7 +41,7 @@ object Scripts {
   }
 
   /** Sort public keys using lexicographic ordering. */
-  def sort(pubkeys: Seq[PublicKey]): Seq[PublicKey] = pubkeys.sortWith { (a, b) => LexicographicalOrdering.isLessThan(a.value, b.value) }
+  def sort(pubkeys: Seq[PublicKey]): Seq[PublicKey] = pubkeys.sortWith { (a, b) => LexicographicalOrdering.isLessThan(a.value.toArrayUnsafe, b.value.toArrayUnsafe) }
 
   def multiSig2of2(pubkey1: PublicKey, pubkey2: PublicKey): Seq[ScriptElt] = Script.createMultiSigMofN(2, sort(Seq(pubkey1, pubkey2)))
 
@@ -48,7 +49,7 @@ object Scripts {
    * @return a script witness that matches the [[multiSig2of2]] pubkey script for pubkey1 and pubkey2
    */
   def witness2of2(sig1: ByteVector64, sig2: ByteVector64, pubkey1: PublicKey, pubkey2: PublicKey): ScriptWitness =
-    if (LexicographicalOrdering.isLessThan(pubkey1.value, pubkey2.value)) {
+    if (LexicographicalOrdering.isLessThan(pubkey1.value.toArrayUnsafe, pubkey2.value.toArrayUnsafe)) {
       ScriptWitness(Seq(ByteVector.empty, encodeWitnessEcdsaSig(sig1, SIGHASH_ALL), encodeWitnessEcdsaSig(sig2, SIGHASH_ALL), write(multiSig2of2(pubkey1, pubkey2))))
     } else {
       ScriptWitness(Seq(ByteVector.empty, encodeWitnessEcdsaSig(sig2, SIGHASH_ALL), encodeWitnessEcdsaSig(sig1, SIGHASH_ALL), write(multiSig2of2(pubkey1, pubkey2))))

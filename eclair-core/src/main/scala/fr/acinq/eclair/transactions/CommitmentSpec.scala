@@ -16,7 +16,9 @@
 
 package fr.acinq.eclair.transactions
 
-import fr.acinq.bitcoin.scalacompat.{LexicographicalOrdering, SatoshiLong, TxOut}
+import fr.acinq.bitcoin.LexicographicalOrdering
+import fr.acinq.bitcoin.scalacompat.KotlinUtils._
+import fr.acinq.bitcoin.scalacompat.{SatoshiLong, TxOut}
 import fr.acinq.eclair.MilliSatoshi
 import fr.acinq.eclair.blockchain.fee.FeeratePerKw
 import fr.acinq.eclair.transactions.Transactions._
@@ -55,7 +57,7 @@ object CommitmentOutput {
     // script, so HTLCs with different expiries will have different scripts, and will thus be sorted by script as required
     // by Bolt 3.
     case (a: InHtlc, b: InHtlc) if a.txOut == b.txOut => a.htlc.add.id <= b.htlc.add.id
-    case _ => LexicographicalOrdering.isLessThan(a.txOut, b.txOut)
+    case _ => LexicographicalOrdering.isLessThan(scala2kmp(a.txOut), scala2kmp(b.txOut))
   }
 }
 
