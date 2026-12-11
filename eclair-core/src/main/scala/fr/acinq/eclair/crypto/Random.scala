@@ -16,13 +16,12 @@
 
 package fr.acinq.eclair.crypto
 
-import fr.acinq.bitcoin.scalacompat.Protocol
 import org.bouncycastle.crypto.digests.SHA256Digest
 import org.bouncycastle.crypto.engines.ChaCha7539Engine
 import org.bouncycastle.crypto.params.{KeyParameter, ParametersWithIV}
+import scodec.bits.ByteVector
 
 import java.lang.management.ManagementFactory
-import java.nio.ByteOrder
 import java.security.SecureRandom
 
 /**
@@ -130,7 +129,7 @@ private class WeakRandom() extends RandomGenerator {
   def nextLong(): Long = {
     val bytes = new Array[Byte](8)
     nextBytes(bytes)
-    Protocol.uint64(bytes, ByteOrder.BIG_ENDIAN)
+    ByteVector.view(bytes).toLong()
   }
 
 }

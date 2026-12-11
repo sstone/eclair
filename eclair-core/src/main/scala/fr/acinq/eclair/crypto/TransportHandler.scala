@@ -22,7 +22,6 @@ import akka.event._
 import akka.io.Tcp
 import akka.util.ByteString
 import fr.acinq.bitcoin.scalacompat.Crypto.PublicKey
-import fr.acinq.bitcoin.scalacompat.Protocol
 import fr.acinq.eclair.Logs.LogCategory
 import fr.acinq.eclair.crypto.ChaCha20Poly1305.ChaCha20Poly1305Error
 import fr.acinq.eclair.crypto.Noise._
@@ -32,7 +31,6 @@ import fr.acinq.eclair.{Diagnostics, FSMDiagnosticActorLogging, Logs, getSimpleC
 import scodec.bits.ByteVector
 import scodec.{Attempt, Codec, DecodeResult}
 
-import java.nio.ByteOrder
 import scala.annotation.tailrec
 import scala.collection.immutable.Queue
 import scala.reflect.ClassTag
@@ -415,7 +413,7 @@ object TransportHandler {
         case (None, _) =>
           val (ciphertext, remainder) = buffer.splitAt(18)
           val (dec1, plaintext) = state.decryptWithAd(ByteVector.empty, ByteVector.view(ciphertext.asByteBuffer))
-          val length = Protocol.uint16(plaintext.toArray, ByteOrder.BIG_ENDIAN)
+          val length = plaintext.toInt(signed = false)
           Decryptor(dec1, ciphertextLength = Some(length), buffer = remainder).decrypt(acc)
         case (Some(expectedLength), length) if length < expectedLength + 16 => (Decryptor(state, ciphertextLength, buffer), acc)
         case (Some(expectedLength), _) =>
@@ -451,7 +449,7 @@ object TransportHandler {
      * @return a (cipherstate, ciphertext) tuple where ciphertext is encrypted according to BOLT #8
      */
     def encrypt(plaintext: ByteVector): (Encryptor, ByteVector) = {
-      val (state1, ciphertext1) = state.encryptWithAd(ByteVector.empty, Protocol.writeUInt16(plaintext.length.toInt, ByteOrder.BIG_ENDIAN))
+      val (state1, ciphertext1) = state.encryptWithAd(ByteVector.empty, ByteVector.fromShort(plaintext.length.toShort))
       val (state2, ciphertext2) = state1.encryptWithAd(ByteVector.empty, plaintext)
       (Encryptor(state2), ciphertext1 ++ ciphertext2)
     }

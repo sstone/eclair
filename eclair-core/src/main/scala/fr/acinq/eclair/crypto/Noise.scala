@@ -17,16 +17,15 @@
 package fr.acinq.eclair.crypto
 
 import fr.acinq.bitcoin.scalacompat.Crypto.{PrivateKey, PublicKey}
-import fr.acinq.bitcoin.scalacompat.{Crypto, Protocol}
+import fr.acinq.bitcoin.scalacompat.Crypto
 import fr.acinq.eclair.randomBytes
 import grizzled.slf4j.Logging
 import org.bouncycastle.crypto.digests.SHA256Digest
 import org.bouncycastle.crypto.macs.HMac
 import org.bouncycastle.crypto.params.KeyParameter
-import scodec.bits.ByteVector
+import scodec.bits.{ByteOrdering, ByteVector}
 
 import java.math.BigInteger
-import java.nio.ByteOrder
 
 /**
  * see http://noiseprotocol.org/
@@ -93,7 +92,7 @@ object Noise {
     override val name = "ChaChaPoly"
 
     // as specified in BOLT #8
-    def nonce(n: Long): ByteVector = ByteVector.fill(4)(0) ++ Protocol.writeUInt64(n, ByteOrder.LITTLE_ENDIAN)
+    def nonce(n: Long): ByteVector = ByteVector.fill(4)(0) ++ ByteVector.fromLong(n, ordering = ByteOrdering.LittleEndian)
 
     // Encrypts plaintext using the cipher key k of 32 bytes and an 8-byte unsigned integer nonce n which must be unique.
     override def encrypt(k: ByteVector, n: Long, ad: ByteVector, plaintext: ByteVector): ByteVector = {

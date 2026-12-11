@@ -35,7 +35,6 @@ import fr.acinq.eclair.transactions.Scripts._
 import fr.acinq.eclair.wire.protocol.UpdateAddHtlc
 import scodec.bits.ByteVector
 
-import java.nio.ByteOrder
 import scala.util.Try
 
 /**
@@ -1407,7 +1406,7 @@ object Transactions {
     } else {
       Crypto.sha256(remotePaymentBasePoint.value ++ localPaymentBasePoint.value)
     }
-    val blind = Protocol.uint64((h.takeRight(6).reverse ++ ByteVector.fromValidHex("0000")).toArray, ByteOrder.LITTLE_ENDIAN)
+    val blind = h.takeRight(6).toLong(signed = false)
     commitTxNumber ^ blind
   }
 

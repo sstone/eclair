@@ -16,13 +16,12 @@
 
 package fr.acinq.eclair.crypto
 
-import fr.acinq.bitcoin.scalacompat.{ByteVector32, Protocol}
+import fr.acinq.bitcoin.scalacompat.ByteVector32
 import fr.acinq.eclair.crypto.ChaCha20Poly1305.{DecryptionError, EncryptionError, InvalidCounter}
 import org.bouncycastle.crypto.engines.ChaCha7539Engine
 import org.bouncycastle.crypto.params.{KeyParameter, ParametersWithIV}
-import scodec.bits.ByteVector
+import scodec.bits.{ByteOrdering, ByteVector}
 
-import java.nio.ByteOrder
 
 /**
  * Poly1305 authenticator
@@ -110,7 +109,7 @@ object ChaCha20Poly1305 {
   def encrypt(key: ByteVector, nonce: ByteVector, plaintext: ByteVector, aad: ByteVector): (ByteVector, ByteVector) = {
     val polykey = ChaCha20.encrypt(ByteVector32.Zeroes, key, nonce)
     val ciphertext = ChaCha20.encrypt(plaintext, key, nonce, 1)
-    val tag = Poly1305.mac(polykey, aad, pad16(aad), ciphertext, pad16(ciphertext), Protocol.writeUInt64(aad.length, ByteOrder.LITTLE_ENDIAN), Protocol.writeUInt64(ciphertext.length, ByteOrder.LITTLE_ENDIAN))
+    val tag = Poly1305.mac(polykey, aad, pad16(aad), ciphertext, pad16(ciphertext), ByteVector.fromLong(aad.length, ordering = ByteOrdering.LittleEndian), ByteVector.fromLong(ciphertext.length, ordering = ByteOrdering.LittleEndian))
     (ciphertext, tag)
   }
 
@@ -124,7 +123,7 @@ object ChaCha20Poly1305 {
    */
   def decrypt(key: ByteVector, nonce: ByteVector, ciphertext: ByteVector, aad: ByteVector, mac: ByteVector): ByteVector = {
     val polykey = ChaCha20.encrypt(ByteVector32.Zeroes, key, nonce)
-    val tag = Poly1305.mac(polykey, aad, pad16(aad), ciphertext, pad16(ciphertext), Protocol.writeUInt64(aad.length, ByteOrder.LITTLE_ENDIAN), Protocol.writeUInt64(ciphertext.length, ByteOrder.LITTLE_ENDIAN))
+    val tag = Poly1305.mac(polykey, aad, pad16(aad), ciphertext, pad16(ciphertext), ByteVector.fromLong(aad.length, ordering = ByteOrdering.LittleEndian), ByteVector.fromLong(ciphertext.length, ordering = ByteOrdering.LittleEndian))
     if (tag != mac) throw InvalidMac()
     val plaintext = ChaCha20.decrypt(ciphertext, key, nonce, 1)
     plaintext

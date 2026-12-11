@@ -4,8 +4,6 @@ package fr.acinq.bitcoin.scalacompat
 import java.io._
 import scodec.bits._
 
-import java.nio.{ByteBuffer, ByteOrder}
-
 /**
  * see https://en.bitcoin.it/wiki/Protocol_specification
  */
@@ -42,57 +40,7 @@ object ByteVector64 {
 }
 
 object Protocol {
-  /**
-   * basic serialization functions
-   */
-
   val PROTOCOL_VERSION = 70015
-
-  // read n bytes or throw an exception
-  private def readBytes(input: InputStream, n: Int): Array[Byte] = {
-    val bin = new Array[Byte](n)
-    var off = 0
-    while (off < n) {
-      val count = input.read(bin, off, n - off)
-      if (count < 0) throw new EOFException(s"expected $n bytes, got $off")
-      off += count
-    }
-    bin
-  }
-
-  def uint16(input: Array[Byte], order: ByteOrder): Int = {
-    val buffer = ByteBuffer.wrap(input).order(order)
-    buffer.getShort & 0xFFFF
-  }
-
-  def writeUInt16(input: Int, order: ByteOrder): ByteVector = {
-    val bin = new Array[Byte](2)
-    val buffer = ByteBuffer.wrap(bin).order(order)
-    buffer.putShort(input.toShort)
-    ByteVector.view(bin)
-  }
-
-  def uint32(input: InputStream, order: ByteOrder = ByteOrder.LITTLE_ENDIAN): Long =
-    uint32(readBytes(input, 4), order)
-
-
-  def uint32(input: Array[Byte], order: ByteOrder): Long = {
-    val buffer = ByteBuffer.wrap(input).order(order)
-    buffer.getInt() & 0xFFFFFFFFL
-  }
-
-
-  def uint64(input: Array[Byte], order: ByteOrder): Long = {
-    val buffer = ByteBuffer.wrap(input).order(order)
-    buffer.getLong()
-  }
-
-  def writeUInt64(input: Long, order: ByteOrder): ByteVector = {
-    val bin = new Array[Byte](8)
-    val buffer = ByteBuffer.wrap(bin).order(order)
-    buffer.putLong(input)
-    ByteVector.view(bin)
-  }
 }
 
 import Protocol._

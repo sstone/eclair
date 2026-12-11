@@ -2,11 +2,9 @@ package fr.acinq.eclair.wire.protocol
 
 import com.code_intelligence.jazzer.api.FuzzedDataProvider
 import com.code_intelligence.jazzer.junit.FuzzTest
-import fr.acinq.bitcoin.scalacompat.Protocol
 import fr.acinq.eclair.wire.protocol.FailureMessageCodecs.failureMessageCodec
 import scodec.bits.ByteVector
 
-import java.nio.ByteOrder
 
 /**
  * Fuzz tests for onion failure message codecs that have structured fields.
@@ -14,7 +12,7 @@ import java.nio.ByteOrder
 class FailureMessageCodecsFuzzTest {
 
   private def failureRoundTrip(data: FuzzedDataProvider, code: Int): Unit = {
-    val wire = Protocol.writeUInt16(code, ByteOrder.BIG_ENDIAN) ++ ByteVector(data.consumeRemainingAsBytes())
+    val wire = ByteVector.fromShort(code.toShort) ++ ByteVector(data.consumeRemainingAsBytes())
 
     val decoded = failureMessageCodec.decode(wire.bits)
     if (decoded.isFailure) return

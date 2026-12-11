@@ -17,11 +17,9 @@
 package fr.acinq.eclair.crypto.keymanager
 
 import fr.acinq.bitcoin.scalacompat.Crypto.{PrivateKey, PublicKey}
-import fr.acinq.bitcoin.scalacompat.{Crypto, DeterministicWallet, Protocol}
+import fr.acinq.bitcoin.scalacompat.{Crypto, DeterministicWallet}
 import fr.acinq.eclair.channel.ChannelConfig
 
-import java.io.ByteArrayInputStream
-import java.nio.ByteOrder
 
 trait ChannelKeyManager {
 
@@ -58,11 +56,7 @@ object ChannelKeyManager {
   def keyPathFromPublicKey(fundingPubKey: PublicKey): DeterministicWallet.KeyPath = {
     // We simply hash the public key, and then read the result in 4-bytes chunks to create a BIP32 path.
     val buffer = Crypto.sha256(fundingPubKey.value)
-    val bis = new ByteArrayInputStream(buffer.toArray)
-
-    def next(): Long = Protocol.uint32(bis, ByteOrder.BIG_ENDIAN)
-
-    DeterministicWallet.KeyPath(Seq(next(), next(), next(), next(), next(), next(), next(), next()))
+    DeterministicWallet.KeyPath(buffer.bytes.grouped(4).map(_.toLong(signed = false)).toSeq)
   }
 
 }
