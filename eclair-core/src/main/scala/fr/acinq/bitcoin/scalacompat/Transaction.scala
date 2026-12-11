@@ -6,7 +6,6 @@ import fr.acinq.bitcoin.scalacompat.KotlinUtils._
 import fr.acinq.bitcoin.Protocol.PROTOCOL_VERSION
 import scodec.bits.ByteVector
 
-import java.io.{InputStream, OutputStream}
 import scala.jdk.CollectionConverters.{MapHasAsJava, SeqHasAsJava}
 
 /**
@@ -42,9 +41,9 @@ object OutPoint extends BtcSerializer[OutPoint] {
 
   def apply(txid: TxId, index: Long): OutPoint = OutPoint(TxHash(txid), index)
 
-  override def read(input: InputStream, protocolVersion: Long): OutPoint = kmp2scala(fr.acinq.bitcoin.OutPoint.read(InputStreamWrapper(input), protocolVersion))
+  override def read(in: Array[Byte]): OutPoint = kmp2scala(bitcoin.OutPoint.Companion.read(in))
 
-  override def write(input: OutPoint, out: OutputStream, protocolVersion: Long): Unit = fr.acinq.bitcoin.OutPoint.write(scala2kmp(input), OutputStreamWrapper(out), protocolVersion)
+  override def write(t: OutPoint): ByteVector = ByteVector.view(bitcoin.OutPoint.Companion.write(scala2kmp(t)))
 }
 
 /**
@@ -65,13 +64,9 @@ case class OutPoint(hash: TxHash, index: Long) {
 object TxIn extends BtcSerializer[TxIn] {
   def apply(outPoint: OutPoint, signatureScript: Seq[ScriptElt], sequence: Long): TxIn = new TxIn(outPoint, Script.write(signatureScript), sequence)
 
-  override def read(input: InputStream, protocolVersion: Long): TxIn = kmp2scala(fr.acinq.bitcoin.TxIn.read(InputStreamWrapper(input), protocolVersion))
+  override def read(in: Array[Byte]): TxIn = kmp2scala(bitcoin.TxIn.Companion.read(in))
 
-  override def write(input: TxIn, out: OutputStream, protocolVersion: Long): Unit = fr.acinq.bitcoin.TxIn.write(scala2kmp(input), OutputStreamWrapper(out), protocolVersion)
-
-  override def validate(input: TxIn): Unit = {
-    require(input.signatureScript.length <= bitcoin.Script.MAX_SCRIPT_ELEMENT_SIZE, s"signature script is ${input.signatureScript.length} bytes, limit is ${bitcoin.Script.MAX_SCRIPT_ELEMENT_SIZE} bytes")
-  }
+  override def write(t: TxIn): ByteVector = ByteVector.view(bitcoin.TxIn.Companion.write(scala2kmp(t)))
 
   val SEQUENCE_FINAL: Long = fr.acinq.bitcoin.TxIn.SEQUENCE_FINAL
 }
@@ -85,23 +80,14 @@ object TxIn extends BtcSerializer[TxIn] {
  *                        information is updated before inclusion into a block. Repurposed for OP_CSV (see BIPs 68 & 112)
  * @param witness         Transaction witness (i.e. what is in sig script for standard transactions).
  */
-case class TxIn(outPoint: OutPoint, signatureScript: ByteVector, sequence: Long, witness: ScriptWitness = ScriptWitness.empty) {
-  def weight(): Int = scala2kmp(this).weight()
-}
+case class TxIn(outPoint: OutPoint, signatureScript: ByteVector, sequence: Long, witness: ScriptWitness = ScriptWitness.empty)
 
 object TxOut extends BtcSerializer[TxOut] {
   def apply(amount: Satoshi, publicKeyScript: Seq[ScriptElt]): TxOut = new TxOut(amount, Script.write(publicKeyScript))
 
-  override def read(input: InputStream, protocolVersion: Long): TxOut = kmp2scala(fr.acinq.bitcoin.TxOut.read(InputStreamWrapper(input), protocolVersion))
+  override def read(in: Array[Byte]): TxOut = kmp2scala(bitcoin.TxOut.Companion.read(in))
 
-  override def write(input: TxOut, out: OutputStream, protocolVersion: Long): Unit = fr.acinq.bitcoin.TxOut.write(scala2kmp(input), OutputStreamWrapper(out), protocolVersion)
-
-  override def validate(input: TxOut): Unit = {
-    import input._
-    require(amount.toLong >= 0, s"invalid txout amount: $amount")
-    require(amount.toLong <= BtcAmount.MaxMoney, s"invalid txout amount: $amount")
-    require(publicKeyScript.length < bitcoin.Script.MAX_SCRIPT_ELEMENT_SIZE, s"public key script is ${publicKeyScript.length} bytes, limit is ${bitcoin.Script.MAX_SCRIPT_ELEMENT_SIZE} bytes")
-  }
+  override def write(t: TxOut): ByteVector = ByteVector.view(bitcoin.TxOut.Companion.write(scala2kmp(t)))
 }
 
 /**
@@ -117,9 +103,9 @@ case class TxOut(amount: Satoshi, publicKeyScript: ByteVector) {
 object ScriptWitness extends BtcSerializer[ScriptWitness] {
   val empty: ScriptWitness = ScriptWitness(Seq.empty[ByteVector])
 
-  override def write(t: ScriptWitness, out: OutputStream, protocolVersion: Long): Unit = fr.acinq.bitcoin.ScriptWitness.write(scala2kmp(t), OutputStreamWrapper(out), protocolVersion)
+  override def read(in: Array[Byte]): ScriptWitness = kmp2scala(bitcoin.ScriptWitness.Companion.read(in))
 
-  override def read(in: InputStream, protocolVersion: Long): ScriptWitness = kmp2scala(fr.acinq.bitcoin.ScriptWitness.read(InputStreamWrapper(in), protocolVersion))
+  override def write(t: ScriptWitness): ByteVector = ByteVector.view(bitcoin.ScriptWitness.Companion.write(scala2kmp(t)))
 }
 
 /**
@@ -133,20 +119,9 @@ case class ScriptWitness(stack: Seq[ByteVector]) {
 }
 
 object Transaction extends BtcSerializer[Transaction] {
-  override def read(input: InputStream, protocolVersion: Long): Transaction = {
-    val tx = fr.acinq.bitcoin.Transaction.read(InputStreamWrapper(input), protocolVersion)
-    tx
-  }
+  override def read(in: Array[Byte]): Transaction = kmp2scala(bitcoin.Transaction.Companion.read(in))
 
-  override def write(tx: Transaction, out: OutputStream, protocolVersion: Long): Unit = {
-    fr.acinq.bitcoin.Transaction.write(tx, OutputStreamWrapper(out), protocolVersion)
-  }
-
-  override def validate(input: Transaction): Unit = {
-    fr.acinq.bitcoin.Transaction.validate(input)
-  }
-
-  def weight(tx: Transaction, protocolVersion: Long = PROTOCOL_VERSION): Int = tx.kmp.weight(protocolVersion)
+  override def write(t: Transaction): ByteVector = ByteVector.view(bitcoin.Transaction.Companion.write(t.kmp))
 
   /**
    * @param sig ECDSA signature in compact format
@@ -172,27 +147,13 @@ case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTi
   lazy val txid: TxId = TxId(hash)
   // witness transaction hash that includes witness data. used to compute the witness commitment included in the coinbase
   // transaction of segwit blocks
-  lazy val wtxid: ByteVector32 = Crypto.hash256(Transaction.write(this)).reverse
   lazy val bin: ByteVector = Transaction.write(this)
+  lazy val wtxid: ByteVector32 = Crypto.hash256(bin).reverse
 
   // this is much easier to use than Scala's default toString
   override def toString: String = bin.toHex
 
   def updateWitness(i: Int, witness: ScriptWitness): Transaction = this.copy(txIn = txIn.updated(i, txIn(i).copy(witness = witness)))
-
-  /**
-   *
-   * @param input input to add the tx
-   * @return a new transaction which includes the newly added input
-   */
-  def addInput(input: TxIn): Transaction = this.copy(txIn = this.txIn :+ input)
-
-  /**
-   *
-   * @param output output to add to the tx
-   * @return a new transaction which includes the newly added output
-   */
-  def addOutput(output: TxOut): Transaction = this.copy(txOut = this.txOut :+ output)
 
   def weight(protocolVersion: Long = PROTOCOL_VERSION): Int = kmp.weight(protocolVersion)
 
@@ -208,21 +169,6 @@ case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTi
   def hashForSigning(inputIndex: Int, previousOutputScript: ByteVector, sighashType: Int, amount: Satoshi, signatureVersion: Int): ByteVector32 = {
     ByteVector32(ByteVector.view(kmp.hashForSigning(inputIndex, previousOutputScript.toArrayUnsafe, sighashType, amount, signatureVersion)))
   }
-
-  /**
-   * hash a tx for signing
-   *
-   * @param inputIndex           index of the tx input that is being processed
-   * @param previousOutputScript public key script of the output claimed by this tx input
-   * @param sighashType          signature hash type
-   * @param amount               amount of the output claimed by this input
-   * @return a hash which can be used to sign the referenced tx input
-   */
-  def hashForSigning(inputIndex: Int, previousOutputScript: Seq[ScriptElt], sighashType: Int, amount: Satoshi, signatureVersion: Int): ByteVector32 =
-    hashForSigning(inputIndex, Script.write(previousOutputScript), sighashType, amount, signatureVersion)
-
-  def hashForSigning(inputIndex: Int, previousOutputScript: ByteVector, sighashType: Int): ByteVector32 =
-    ByteVector32(ByteVector.view(kmp.hashForSigning(inputIndex, previousOutputScript.toArrayUnsafe, sighashType)))
 
   /** Use this function when spending a taproot key path. */
   def hashForSigningTaprootKeyPath(inputIndex: Int, inputs: Seq[TxOut], sighashType: Int, annex_opt: Option[ByteVector] = None): ByteVector32 = {

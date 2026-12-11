@@ -4,7 +4,6 @@ import fr.acinq.bitcoin
 import fr.acinq.bitcoin.scalacompat.Crypto._
 import scodec.bits.ByteVector
 
-import java.io.{InputStream, OutputStream}
 import scala.jdk.CollectionConverters.{ListHasAsScala, SeqHasAsJava}
 
 object KotlinUtils {
@@ -113,21 +112,6 @@ object KotlinUtils {
   implicit def kmp2scala(input: bitcoin.KeyPath): DeterministicWallet.KeyPath = DeterministicWallet.KeyPath(input)
 
   implicit def scala2kmp(input: DeterministicWallet.KeyPath): bitcoin.KeyPath = input.keyPath
-
-  case class InputStreamWrapper(is: InputStream) extends bitcoin.io.Input {
-    // NB: on the JVM we will use a ByteArrayInputStream, which guarantees that the result will be correct.
-    override def getAvailableBytes: Int = is.available()
-
-    override def read(): Int = is.read()
-
-    override def read(bytes: Array[Byte], i: Int, i1: Int): Int = is.read(bytes, i, i1)
-  }
-
-  case class OutputStreamWrapper(os: OutputStream) extends bitcoin.io.Output {
-    override def write(bytes: Array[Byte], i: Int, i1: Int): Unit = os.write(bytes, i, i1)
-
-    override def write(i: Int): Unit = os.write(i)
-  }
 
   implicit def eitherkmp2either[L, R](input: fr.acinq.bitcoin.utils.Either[L, R]): Either[L, R] = if (input.isLeft) Left(input.getLeft) else Right(input.getRight)
 

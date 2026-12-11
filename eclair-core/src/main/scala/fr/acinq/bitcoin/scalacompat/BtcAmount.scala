@@ -93,7 +93,6 @@ case class Btc(private val underlying: BigDecimal) extends BtcAmount with Ordere
 
 object BtcAmount {
   val Coin = 100000000L
-  val MaxMoney: Double = 21e6 * Coin
   val milliBtcFormat = new DecimalFormat("#.#####", new DecimalFormatSymbols(Locale.US))
   val btcFormat = new DecimalFormat("#.########", new DecimalFormatSymbols(Locale.US))
 }

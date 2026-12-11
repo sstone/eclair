@@ -1,7 +1,6 @@
 package fr.acinq.bitcoin.scalacompat
 
 
-import java.io._
 import scodec.bits._
 
 /**
@@ -39,62 +38,14 @@ object ByteVector64 {
   implicit def byteVector64toByteVector(h: ByteVector64): ByteVector = h.bytes
 }
 
-import fr.acinq.bitcoin.Protocol.PROTOCOL_VERSION
 
 trait BtcSerializer[T] {
-  /**
-   * write a message to a stream
-   *
-   * @param t   message
-   * @param out output stream
-   */
-  def write(t: T, out: OutputStream, protocolVersion: Long): Unit
+  /** Deserialize a value from its binary representation (trailing bytes are ignored). */
+  def read(in: Array[Byte]): T
 
-  def write(t: T, out: OutputStream): Unit = write(t, out, PROTOCOL_VERSION)
+  /** Deserialize a value from its hex-encoded binary representation. */
+  def read(in: String): T = read(ByteVector.fromValidHex(in).toArrayUnsafe)
 
-  /**
-   * write a message to a byte array
-   *
-   * @param t message
-   * @return a serialized message
-   */
-  def write(t: T, protocolVersion: Long): ByteVector = {
-    val out = new ByteArrayOutputStream()
-    write(t, out, protocolVersion)
-    ByteVector.view(out.toByteArray)
-  }
-
-  def write(t: T): ByteVector = write(t, PROTOCOL_VERSION)
-
-  /**
-   * read a message from a stream
-   *
-   * @param in input stream
-   * @return a deserialized message
-   */
-  def read(in: InputStream, protocolVersion: Long): T
-
-  def read(in: InputStream): T = read(in, PROTOCOL_VERSION)
-
-  /**
-   * read a message from a byte array
-   *
-   * @param in serialized message
-   * @return a deserialized message
-   */
-  def read(in: Array[Byte], protocolVersion: Long): T = read(new ByteArrayInputStream(in), protocolVersion)
-
-  def read(in: Array[Byte]): T = read(in, PROTOCOL_VERSION)
-
-  /**
-   * read a message from a hex string
-   *
-   * @param in message binary data in hex format
-   * @return a deserialized message of type T
-   */
-  def read(in: String, protocolVersion: Long): T = read(ByteVector.fromValidHex(in).toArrayUnsafe, protocolVersion)
-
-  def read(in: String): T = read(in, PROTOCOL_VERSION)
-
-  def validate(t: T): Unit = {}
+  /** Serialize a value to its binary representation. */
+  def write(t: T): ByteVector
 }
