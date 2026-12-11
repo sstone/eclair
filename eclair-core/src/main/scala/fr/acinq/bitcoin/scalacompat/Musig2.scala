@@ -35,7 +35,7 @@ object Musig2 {
    *
    * @param publicKeys public keys of all participants: callers must verify that all public keys are valid.
    */
-  def aggregateKeys(publicKeys: Seq[PublicKey]): XonlyPublicKey = XonlyPublicKey(musig2.Musig2.aggregateKeys(publicKeys.map(scala2kmp).asJava))
+  def aggregateKeys(publicKeys: Seq[PublicKey]): XonlyPublicKey = musig2.Musig2.aggregateKeys(publicKeys.map(scala2kmp).asJava)
 
   /**
    * @param sessionId      a random, unique session ID.

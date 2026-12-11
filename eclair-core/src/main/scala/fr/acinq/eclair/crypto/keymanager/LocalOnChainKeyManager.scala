@@ -247,7 +247,7 @@ class LocalOnChainKeyManager(override val walletName: String, seed: ByteVector, 
             if (pub != output.getTaprootInternalKey) {
               logger.warn("internal key mismatch: bitcoin core may be malicious")
               false
-            } else if (pub != KotlinUtils.scala2kmp(expectedKey.xOnly)) {
+            } else if (pub != expectedKey.xOnly) {
               logger.warn(s"public key mismatch (expected=$expectedKey, actual=$pub): bitcoin core may be malicious")
               false
             } else if (txOut.publicKeyScript != KotlinUtils.scala2kmp(Script.write(Script.pay2tr(expectedKey.xOnly, KeyPathTweak)))) {

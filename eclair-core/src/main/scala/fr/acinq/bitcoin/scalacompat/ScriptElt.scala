@@ -135,7 +135,7 @@ trait ScriptElts {
 
     def apply(pub: PublicKey): OP_PUSHDATA = new bitcoin.OP_PUSHDATA(pub.pub)
 
-    def apply(pub: XonlyPublicKey): OP_PUSHDATA = new bitcoin.OP_PUSHDATA(pub.pub)
+    def apply(pub: XonlyPublicKey): OP_PUSHDATA = new bitcoin.OP_PUSHDATA(pub)
 
     def unapply(op: OP_PUSHDATA): Some[(ByteVector, Int)] = Some((ByteVector.view(op.data.toByteArray), op.opCode))
 

@@ -6,18 +6,22 @@ import scodec.bits.ByteVector
 
 object Crypto {
 
-  // @formatter:off
-  sealed trait TaprootTweak
+  type TaprootTweak = bitcoin.Crypto.TaprootTweak
+
   object TaprootTweak {
     /** The private key is tweaked with H_TapTweak(public key) (this is used for key path spending when there is no script tree). */
-    case object KeyPathTweak extends TaprootTweak
+    val KeyPathTweak: TaprootTweak = bitcoin.Crypto.TaprootTweak.KeyPathTweak.INSTANCE
+
     /** The private key is tweaked with H_TapTweak(public key || merkle_root) (this is used for key path spending when a script tree exists). */
-    case class ScriptPathTweak(merkleRoot: ByteVector32) extends TaprootTweak
+    type ScriptPathTweak = bitcoin.Crypto.TaprootTweak.ScriptPathTweak
+
     object ScriptPathTweak {
-      def apply(scriptTree: ScriptTree): ScriptPathTweak = ScriptPathTweak(scriptTree.hash())
+      // @formatter:off
+      def apply(merkleRoot: ByteVector32): ScriptPathTweak = new bitcoin.Crypto.TaprootTweak.ScriptPathTweak(merkleRoot)
+      def apply(scriptTree: ScriptTree): ScriptPathTweak = new bitcoin.Crypto.TaprootTweak.ScriptPathTweak(scriptTree.hash())
+      // @formatter:on
     }
   }
-  // @formatter:on
 
   /**
    * A bitcoin private key.
@@ -36,7 +40,7 @@ object Crypto {
 
     def publicKey: PublicKey = PublicKey(priv.publicKey())
 
-    def xOnlyPublicKey(): XonlyPublicKey = XonlyPublicKey(priv.xOnlyPublicKey())
+    def xOnlyPublicKey(): XonlyPublicKey = priv.xOnlyPublicKey()
 
     def toHex: String = priv.toHex
 
@@ -56,7 +60,7 @@ object Crypto {
   case class PublicKey(pub: bitcoin.PublicKey) {
     val value: ByteVector = pub.value
 
-    def xOnly: XonlyPublicKey = XonlyPublicKey(pub.xOnly())
+    def xOnly: XonlyPublicKey = pub.xOnly()
 
     def hash160: ByteVector = ByteVector.view(pub.hash160())
 
@@ -90,10 +94,10 @@ object Crypto {
    * x-only pubkey, used with Schnorr signatures (see https://github.com/bitcoin/bips/tree/master/bip-0340)
    * we only store the x coordinate of the pubkey, the y coordinate is always even
    */
-  case class XonlyPublicKey(pub: bitcoin.XonlyPublicKey)
+  type XonlyPublicKey = bitcoin.XonlyPublicKey
 
   object XonlyPublicKey {
-    def apply(pub: PublicKey) = new XonlyPublicKey(new bitcoin.XonlyPublicKey(pub.pub))
+    def apply(pub: PublicKey): XonlyPublicKey = new bitcoin.XonlyPublicKey(pub.pub)
   }
 
   /**
@@ -160,7 +164,7 @@ object Crypto {
    * @return true is signature is valid for this data with this public key
    */
   def verifySignatureSchnorr(data: ByteVector32, signature: ByteVector64, publicKey: XonlyPublicKey): Boolean = {
-    bitcoin.Crypto.verifySignatureSchnorr(data, signature, publicKey.pub)
+    bitcoin.Crypto.verifySignatureSchnorr(data, signature, publicKey)
   }
 
   /**
@@ -184,7 +188,7 @@ object Crypto {
    * @return a signature in compact format (64 bytes)
    */
   def signSchnorr(data: ByteVector32, privateKey: PrivateKey, schnorrTweak_opt: Option[TaprootTweak] = None, auxrand32: Option[ByteVector32] = None): ByteVector64 = {
-    bitcoin.Crypto.signSchnorr(data, privateKey, schnorrTweak_opt.map(scala2kmp).orNull, auxrand32.map(scala2kmp).orNull)
+    bitcoin.Crypto.signSchnorr(data, privateKey, schnorrTweak_opt.orNull, auxrand32.map(scala2kmp).orNull)
   }
 
   /**

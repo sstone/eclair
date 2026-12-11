@@ -116,8 +116,8 @@ class ScriptSnapshotSpec extends AnyFunSuite {
     }
 
     // Taproot scripts, script trees and script path witnesses.
-    add("musig2Aggregate.12", ByteVector.view(Scripts.Taproot.musig2Aggregate(priv(1).publicKey, priv(2).publicKey).pub.value.toByteArray).toHex)
-    add("musig2Aggregate.21", ByteVector.view(Scripts.Taproot.musig2Aggregate(priv(2).publicKey, priv(1).publicKey).pub.value.toByteArray).toHex)
+    add("musig2Aggregate.12", ByteVector.view(Scripts.Taproot.musig2Aggregate(priv(1).publicKey, priv(2).publicKey).value.toByteArray).toHex)
+    add("musig2Aggregate.21", ByteVector.view(Scripts.Taproot.musig2Aggregate(priv(2).publicKey, priv(1).publicKey).value.toByteArray).toHex)
     addLeaf("taproot.anchorScriptTree", Scripts.Taproot.anchorScriptTree)
     addScript("taproot.anchor", Scripts.Taproot.anchor(priv(1).publicKey))
     keySets.foreach { case (k, keys) =>
