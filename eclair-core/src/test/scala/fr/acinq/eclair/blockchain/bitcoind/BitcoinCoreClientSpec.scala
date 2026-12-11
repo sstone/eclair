@@ -23,8 +23,8 @@ import fr.acinq.bitcoin
 import fr.acinq.bitcoin.psbt.{Psbt, UpdateFailure}
 import fr.acinq.bitcoin.scalacompat.Crypto.PublicKey
 import fr.acinq.bitcoin.scalacompat.Crypto.TaprootTweak.KeyPathTweak
-import fr.acinq.bitcoin.scalacompat.{Block, BlockHash, BlockId, Btc, BtcDouble, DeterministicWallet, KotlinUtils, MilliBtcDouble, MnemonicCode, OP_DROP, OP_PUSHDATA, OutPoint, Satoshi, SatoshiLong, Script, ScriptWitness, Transaction, TxId, TxIn, TxOut, addressToPublicKeyScript, computeBIP84Address, computeP2WpkhAddress}
-import fr.acinq.bitcoin.{Bech32, SigHash, SigVersion}
+import fr.acinq.bitcoin.scalacompat.{Block, BlockHash, BlockId, Btc, BtcDouble, DeterministicWallet, KotlinUtils, MilliBtcDouble, OP_DROP, OP_PUSHDATA, OutPoint, Satoshi, SatoshiLong, Script, ScriptWitness, Transaction, TxId, TxIn, TxOut, addressToPublicKeyScript, computeBIP84Address, computeP2WpkhAddress}
+import fr.acinq.bitcoin.{Bech32, MnemonicCode, SigHash, SigVersion}
 import fr.acinq.eclair.TestUtils.randomTxId
 import fr.acinq.eclair.balance.CheckBalance
 import fr.acinq.eclair.blockchain.OnChainWallet.{FundTransactionResponse, MakeFundingTxResponse, OnChainBalance, ProcessPsbtResponse}
@@ -2057,7 +2057,7 @@ class BitcoinCoreClientWithEclairSignerSpec extends BitcoinCoreClientSpec {
   test("wallets managed by eclair implement BIP84") {
     val sender = TestProbe()
     val entropy = randomBytes32()
-    val seed = MnemonicCode.toSeed(MnemonicCode.toMnemonics(entropy), "")
+    val seed = ByteVector.view(MnemonicCode.toSeed(MnemonicCode.toMnemonics(entropy.toArray), ""))
     val master = DeterministicWallet.generate(seed)
     val (wallet, keyManager) = createWallet(seed)
     createEclairBackedWallet(wallet.rpcClient, keyManager)
@@ -2087,7 +2087,7 @@ class BitcoinCoreClientWithEclairSignerSpec extends BitcoinCoreClientSpec {
 
     val sender = TestProbe()
     val entropy = randomBytes32()
-    val seed = MnemonicCode.toSeed(MnemonicCode.toMnemonics(entropy), "")
+    val seed = ByteVector.view(MnemonicCode.toSeed(MnemonicCode.toMnemonics(entropy.toArray), ""))
     val master = DeterministicWallet.generate(seed)
     val (wallet, keyManager) = createWallet(seed)
     createEclairBackedWallet(wallet.rpcClient, keyManager)
@@ -2140,7 +2140,7 @@ class BitcoinCoreClientWithEclairSignerSpec extends BitcoinCoreClientSpec {
 
     val sender = TestProbe()
     val entropy = randomBytes32()
-    val seed = MnemonicCode.toSeed(MnemonicCode.toMnemonics(entropy), "")
+    val seed = ByteVector.view(MnemonicCode.toSeed(MnemonicCode.toMnemonics(entropy.toArray), ""))
     val (wallet, keyManager) = createWallet(seed)
     createEclairBackedWallet(wallet.rpcClient, keyManager)
 

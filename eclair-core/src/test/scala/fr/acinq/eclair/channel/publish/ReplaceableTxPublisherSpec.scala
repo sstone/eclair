@@ -21,7 +21,8 @@ import akka.actor.typed.scaladsl.adapter.{ClassicActorSystemOps, actorRefAdapter
 import akka.pattern.pipe
 import akka.testkit.{TestFSMRef, TestProbe}
 import com.softwaremill.quicklens.ModifyPimp
-import fr.acinq.bitcoin.scalacompat.{Block, BtcAmount, MilliBtcDouble, MnemonicCode, OutPoint, SatoshiLong, Script, ScriptElt, Transaction, TxId, TxIn, TxOut, computeP2WpkhAddress}
+import fr.acinq.bitcoin.MnemonicCode
+import fr.acinq.bitcoin.scalacompat.{Block, BtcAmount, MilliBtcDouble, OutPoint, SatoshiLong, Script, ScriptElt, Transaction, TxId, TxIn, TxOut, computeP2WpkhAddress}
 import fr.acinq.eclair.NotificationsLogger.NotifyNodeOperator
 import fr.acinq.eclair.blockchain.WatcherSpec
 import fr.acinq.eclair.blockchain.bitcoind.BitcoindService
@@ -2115,7 +2116,7 @@ class ReplaceableTxPublisherWithEclairSignerSpec extends ReplaceableTxPublisherS
     val probe = TestProbe()
     // we use the wallet name as a passphrase to make sure we get a new empty wallet
     val entropy = ByteVector.fromValidHex("01" * 32)
-    val seed = MnemonicCode.toSeed(MnemonicCode.toMnemonics(entropy), walletName)
+    val seed = ByteVector.view(MnemonicCode.toSeed(MnemonicCode.toMnemonics(entropy.toArray), walletName))
     val keyManager = new LocalOnChainKeyManager(walletName, seed, TimestampSecond.now(), Block.RegtestGenesisBlock.hash)
     val walletRpcClient = new BasicBitcoinJsonRPCClient(Block.RegtestGenesisBlock.hash, rpcAuthMethod = bitcoinrpcauthmethod, host = "localhost", port = bitcoindRpcPort, wallet = Some(walletName))
     val walletClient = new BitcoinCoreClient(walletRpcClient, onChainKeyManager_opt = Some(keyManager)) with OnChainAddressCache {

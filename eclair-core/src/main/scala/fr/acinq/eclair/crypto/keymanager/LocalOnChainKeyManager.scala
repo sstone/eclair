@@ -20,7 +20,8 @@ import com.typesafe.config.ConfigFactory
 import fr.acinq.bitcoin.psbt.Psbt
 import fr.acinq.bitcoin.scalacompat.Crypto.TaprootTweak.KeyPathTweak
 import fr.acinq.bitcoin.scalacompat.DeterministicWallet._
-import fr.acinq.bitcoin.scalacompat.{Block, BlockHash, ByteVector64, Crypto, DeterministicWallet, MnemonicCode, Satoshi, Script, computeBIP84Address}
+import fr.acinq.bitcoin.MnemonicCode
+import fr.acinq.bitcoin.scalacompat.{Block, BlockHash, ByteVector64, Crypto, DeterministicWallet, Satoshi, Script, computeBIP84Address}
 import fr.acinq.eclair.TimestampSecond
 import fr.acinq.eclair.blockchain.bitcoind.rpc.BitcoinCoreClient.{AddressType, Descriptor, Descriptors}
 import grizzled.slf4j.Logging
@@ -49,7 +50,7 @@ object LocalOnChainKeyManager extends Logging {
       val mnemonics = config.getString("eclair.signer.mnemonics")
       val passphrase = config.getString("eclair.signer.passphrase")
       val timestamp = config.getLong("eclair.signer.timestamp")
-      val keyManager = new LocalOnChainKeyManager(wallet, MnemonicCode.toSeed(mnemonics, passphrase), TimestampSecond(timestamp), chainHash)
+      val keyManager = new LocalOnChainKeyManager(wallet, ByteVector.view(MnemonicCode.toSeed(mnemonics, passphrase)), TimestampSecond(timestamp), chainHash)
       logger.info(s"using on-chain key manager wallet=$wallet with xpub: bip84=${keyManager.masterPubKey(0, AddressType.P2wpkh)}, bip86=${keyManager.masterPubKey(0, AddressType.P2tr)}")
       Some(keyManager)
     } else {
