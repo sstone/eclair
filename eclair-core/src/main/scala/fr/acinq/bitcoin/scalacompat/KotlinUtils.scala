@@ -20,8 +20,6 @@ object KotlinUtils {
 
   implicit def scala2kmp(input: ByteVector): bitcoin.ByteVector = new bitcoin.ByteVector(input.toArrayUnsafe)
 
-  implicit def kmp2scala(input: bitcoin.TxId): TxId = TxId(input.value)
-
   implicit def scala2kmp(input: TxId): bitcoin.TxId = new bitcoin.TxId(input.value)
 
   implicit def kmp2scala(input: bitcoin.TxHash): TxHash = TxHash(input.value)
@@ -29,8 +27,6 @@ object KotlinUtils {
   implicit def scala2kmp(input: TxHash): bitcoin.TxHash = new bitcoin.TxHash(input.value)
 
   implicit def kmp2scala(input: bitcoin.BlockId): BlockId = BlockId(input.value)
-
-  implicit def scala2kmp(input: BlockId): bitcoin.BlockId = new bitcoin.BlockId(input.value)
 
   implicit def kmp2scala(input: bitcoin.BlockHash): BlockHash = BlockHash(input.value)
 
@@ -44,28 +40,13 @@ object KotlinUtils {
 
   implicit def scala2kmp(input: ScriptWitness): bitcoin.ScriptWitness = new bitcoin.ScriptWitness(input.stack.map(scala2kmp).asJava)
 
-  implicit def kmp2scala(input: bitcoin.ScriptTree.Leaf): ScriptTree.Leaf = ScriptTree.Leaf(kmp2scala(input.getScript), input.getLeafVersion)
-
   implicit def scala2kmp(input: ScriptTree.Leaf): bitcoin.ScriptTree.Leaf = new bitcoin.ScriptTree.Leaf(scala2kmp(input.script), input.leafVersion)
 
-  implicit def kmp2scala(input: bitcoin.ScriptTree.Branch): ScriptTree.Branch = ScriptTree.Branch(kmp2scala(input.getLeft), kmp2scala(input.getRight))
-
   implicit def scala2kmp(input: ScriptTree.Branch): bitcoin.ScriptTree.Branch = new bitcoin.ScriptTree.Branch(scala2kmp(input.left), scala2kmp(input.right))
-
-  implicit def kmp2scala(input: bitcoin.ScriptTree): ScriptTree = input match {
-    case branch: bitcoin.ScriptTree.Branch => kmp2scala(branch)
-    case leaf: bitcoin.ScriptTree.Leaf => kmp2scala(leaf)
-    case _ => ??? // this cannot happen, but the compiler cannot know that there aren't other cases
-  }
 
   implicit def scala2kmp(input: ScriptTree): bitcoin.ScriptTree = input match {
     case leaf: ScriptTree.Leaf => scala2kmp(leaf)
     case branch: ScriptTree.Branch => scala2kmp(branch)
-  }
-
-  implicit def kmp2scala(input: bitcoin.Crypto.TaprootTweak): TaprootTweak = input match {
-    case bitcoin.Crypto.TaprootTweak.KeyPathTweak.INSTANCE => TaprootTweak.KeyPathTweak
-    case tweak: bitcoin.Crypto.TaprootTweak.ScriptPathTweak => TaprootTweak.ScriptPathTweak(kmp2scala(tweak.getMerkleRoot))
   }
 
   implicit def scala2kmp(input: TaprootTweak): bitcoin.Crypto.TaprootTweak = input match {
@@ -100,14 +81,6 @@ object KotlinUtils {
   implicit def kmp2scala(input: bitcoin.XonlyPublicKey): XonlyPublicKey = XonlyPublicKey(input)
 
   implicit def scala2kmp(input: XonlyPublicKey): bitcoin.XonlyPublicKey = input.pub
-
-  implicit def kmp2scala(input: bitcoin.DeterministicWallet.ExtendedPrivateKey): DeterministicWallet.ExtendedPrivateKey = DeterministicWallet.ExtendedPrivateKey(input)
-
-  implicit def scala2kmp(input: DeterministicWallet.ExtendedPrivateKey): bitcoin.DeterministicWallet.ExtendedPrivateKey = input.priv
-
-  implicit def kmp2scala(input: bitcoin.DeterministicWallet.ExtendedPublicKey): DeterministicWallet.ExtendedPublicKey = DeterministicWallet.ExtendedPublicKey(input)
-
-  implicit def scala2kmp(input: DeterministicWallet.ExtendedPublicKey): bitcoin.DeterministicWallet.ExtendedPublicKey = input.pub
 
   implicit def kmp2scala(input: bitcoin.KeyPath): DeterministicWallet.KeyPath = DeterministicWallet.KeyPath(input)
 

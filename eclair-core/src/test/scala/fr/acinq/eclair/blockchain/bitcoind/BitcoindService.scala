@@ -22,7 +22,7 @@ import akka.testkit.{TestKitBase, TestProbe}
 import fr.acinq.bitcoin.psbt.Psbt
 import fr.acinq.bitcoin.scalacompat.Crypto.PrivateKey
 import fr.acinq.bitcoin.MnemonicCode
-import fr.acinq.bitcoin.scalacompat.{Block, Btc, BtcAmount, MilliBtc, Satoshi, Transaction, TxOut, addressToPublicKeyScript, computeP2WpkhAddress}
+import fr.acinq.bitcoin.scalacompat.{Block, Btc, BtcAmount, MilliBtc, Satoshi, Transaction, TxOut, addressToPublicKeyScript, computeBIP84Address}
 import fr.acinq.eclair.blockchain.bitcoind.rpc.BitcoinJsonRPCAuthMethod.{SafeCookie, UserPassword}
 import fr.acinq.eclair.blockchain.bitcoind.rpc.{BasicBitcoinJsonRPCClient, BitcoinCoreClient, BitcoinJsonRPCAuthMethod, BitcoinJsonRPCClient}
 import fr.acinq.eclair.blockchain.fee.FeeratePerByte
@@ -234,7 +234,7 @@ trait BitcoindService extends Logging {
 
   def createExternalAddress(): (PrivateKey, String) = {
     val priv = randomKey()
-    val address = computeP2WpkhAddress(priv.publicKey, Block.RegtestGenesisBlock.hash)
+    val address = computeBIP84Address(priv.publicKey, Block.RegtestGenesisBlock.hash)
     (priv, address)
   }
 

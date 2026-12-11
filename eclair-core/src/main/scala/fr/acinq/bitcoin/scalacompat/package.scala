@@ -44,7 +44,6 @@ package object scalacompat {
   implicit def btc2satoshi(input: Btc): Satoshi = input.toSatoshi
   implicit def satoshi2millibtc(input: Satoshi): MilliBtc = input.toMilliBtc
   implicit def millibtc2satoshi(input: MilliBtc): Satoshi = input.toSatoshi
-  implicit def btc2millibtc(input: Btc): MilliBtc = input.toMilliBtc
   implicit def millibtc2btc(input: MilliBtc): Btc = input.toBtc
   // @formatter:on
 
@@ -54,9 +53,7 @@ package object scalacompat {
    * @return the BIP84 address for this key (i.e. the p2wpkh address for this key). It is a Bech32 address that will be
    *         understood only by native sewgit wallets
    */
-  def computeP2WpkhAddress(pub: PublicKey, chainHash: BlockHash): String = bitcoin.Bitcoin.computeP2WpkhAddress(pub, chainHash)
-
-  def computeBIP84Address(pub: PublicKey, chainHash: BlockHash): String = computeP2WpkhAddress(pub, chainHash)
+  def computeBIP84Address(pub: PublicKey, chainHash: BlockHash): String = bitcoin.Bitcoin.computeP2WpkhAddress(pub, chainHash)
 
   def addressToPublicKeyScript(chainHash: BlockHash, address: String): Either[BitcoinError, Seq[ScriptElt]] = fr.acinq.bitcoin.Bitcoin.addressToPublicKeyScript(chainHash, address).map(_.asScala.map(kmp2scala).toList)
 

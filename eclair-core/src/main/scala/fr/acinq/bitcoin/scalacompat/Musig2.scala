@@ -14,9 +14,7 @@ object Musig2 {
    * Musig2 secret nonce, that should be treated as a private opaque blob.
    * This nonce must never be persisted or reused across signing sessions.
    */
-  case class SecretNonce(inner: musig2.SecretNonce) {
-    def consume[T](f: Array[Byte] => T): Either[Throwable, T] = inner.consume$bitcoin_kmp((bytes: Array[Byte]) => f(bytes))
-  }
+  case class SecretNonce(inner: musig2.SecretNonce)
 
   /**
    * Musig2 public nonce, that must be shared with other participants in the signing session.
@@ -74,21 +72,6 @@ object Musig2 {
    */
   def sign(privateKey: PrivateKey, secretNonce: SecretNonce, msg: ByteVector32, publicKeys: Seq[PublicKey], publicNonces: Seq[IndividualNonce]): Either[Throwable, ByteVector32] = {
     musig2.Musig2.sign(privateKey, secretNonce.inner, msg, publicKeys.map(scala2kmp).asJava, publicNonces.map(n => new musig2.IndividualNonce(n.data.toArray)).asJava).map(kmp2scala)
-  }
-
-  /**
-   * Verify a partial musig2 signature of an arbitrary message.
-   *
-   * @param partialSig   partial musig2 signature.
-   * @param nonce        public nonce matching the secret nonce used to generate the signature.
-   * @param publicKey    public key for the private key used to generate the signature.
-   * @param msg          message signed.
-   * @param publicKeys   public keys of all participants of the musig2 session: callers must verify that all public keys are valid.
-   * @param publicNonces public nonces of all participants of the musig2 session.
-   * @return true if the partial signature is valid.
-   */
-  def verify(partialSig: ByteVector32, nonce: IndividualNonce, publicKey: PublicKey, msg: ByteVector32, publicKeys: Seq[PublicKey], publicNonces: Seq[IndividualNonce]): Boolean = {
-    musig2.Musig2.verify(partialSig, new musig2.IndividualNonce(nonce.data.toArray), publicKey, msg, publicKeys.map(scala2kmp).asJava, publicNonces.map(n => new musig2.IndividualNonce(n.data.toArray)).asJava)
   }
 
   /**

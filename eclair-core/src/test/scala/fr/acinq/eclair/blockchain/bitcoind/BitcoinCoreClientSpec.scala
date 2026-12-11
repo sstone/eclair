@@ -23,7 +23,7 @@ import fr.acinq.bitcoin
 import fr.acinq.bitcoin.psbt.{Psbt, UpdateFailure}
 import fr.acinq.bitcoin.scalacompat.Crypto.PublicKey
 import fr.acinq.bitcoin.scalacompat.Crypto.TaprootTweak.KeyPathTweak
-import fr.acinq.bitcoin.scalacompat.{Block, BlockHash, BlockId, Btc, BtcDouble, DeterministicWallet, KotlinUtils, MilliBtcDouble, OP_DROP, OP_PUSHDATA, OutPoint, Satoshi, SatoshiLong, Script, ScriptWitness, Transaction, TxId, TxIn, TxOut, addressToPublicKeyScript, computeBIP84Address, computeP2WpkhAddress}
+import fr.acinq.bitcoin.scalacompat.{Block, BlockHash, BlockId, Btc, BtcDouble, DeterministicWallet, KotlinUtils, MilliBtcDouble, OP_DROP, OP_PUSHDATA, OutPoint, Satoshi, SatoshiLong, Script, ScriptWitness, Transaction, TxId, TxIn, TxOut, addressToPublicKeyScript, computeBIP84Address}
 import fr.acinq.bitcoin.{Bech32, MnemonicCode, SigHash, SigVersion}
 import fr.acinq.eclair.TestUtils.randomTxId
 import fr.acinq.eclair.balance.CheckBalance
@@ -157,7 +157,7 @@ class BitcoinCoreClientSpec extends TestKitBaseClass with BitcoindService with A
         sender.expectMsgType[Transaction].txOut(txIn.outPoint.index.toInt).amount
       }).sum
       assert(amountIn == fundTxResponse.amountIn)
-      fundTxResponse.tx.txIn.foreach(txIn => assert(txIn.signatureScript.isEmpty && txIn.witness.isNull))
+      fundTxResponse.tx.txIn.foreach(txIn => assert(txIn.signatureScript.isEmpty && txIn.witness.stack.isEmpty))
       fundTxResponse.tx.txIn.foreach(txIn => assert(txIn.sequence == bitcoin.TxIn.SEQUENCE_FINAL - 2))
 
       import fr.acinq.bitcoin.scalacompat.KotlinUtils._
@@ -1792,7 +1792,7 @@ class BitcoinCoreClientSpec extends TestKitBaseClass with BitcoindService with A
     bitcoinClient.getP2wpkhPubkey().pipeTo(sender.ref)
     val amount = 50 millibtc
     val receiveKey = sender.expectMsgType[PublicKey]
-    val address = computeP2WpkhAddress(receiveKey, Block.RegtestGenesisBlock.hash)
+    val address = computeBIP84Address(receiveKey, Block.RegtestGenesisBlock.hash)
     sendToAddress(address, amount)
     generateBlocks(1)
 
@@ -2165,7 +2165,7 @@ class BitcoinCoreClientWithEclairSignerSpec extends BitcoinCoreClientSpec {
     val address = sender.expectMsgType[String]
 
     val tx = Transaction(version = 2,
-      txIn = TxIn(utxo1, Nil, TxIn.SEQUENCE_FINAL) :: TxIn(utxo2, Nil, TxIn.SEQUENCE_FINAL) :: Nil,
+      txIn = TxIn(utxo1, Nil, bitcoin.TxIn.SEQUENCE_FINAL) :: TxIn(utxo2, Nil, bitcoin.TxIn.SEQUENCE_FINAL) :: Nil,
       txOut = TxOut(199_000.sat, addressToPublicKeyScript(Block.RegtestGenesisBlock.hash, address).toOption.get) :: Nil,
       lockTime = 0)
     val psbt = new Psbt(tx)

@@ -22,7 +22,7 @@ import akka.pattern.pipe
 import akka.testkit.{TestFSMRef, TestProbe}
 import com.softwaremill.quicklens.ModifyPimp
 import fr.acinq.bitcoin.MnemonicCode
-import fr.acinq.bitcoin.scalacompat.{Block, BtcAmount, MilliBtcDouble, OutPoint, SatoshiLong, Script, ScriptElt, Transaction, TxId, TxIn, TxOut, computeP2WpkhAddress}
+import fr.acinq.bitcoin.scalacompat.{Block, BtcAmount, MilliBtcDouble, OutPoint, SatoshiLong, Script, ScriptElt, Transaction, TxId, TxIn, TxOut, computeBIP84Address}
 import fr.acinq.eclair.NotificationsLogger.NotifyNodeOperator
 import fr.acinq.eclair.blockchain.WatcherSpec
 import fr.acinq.eclair.blockchain.bitcoind.BitcoindService
@@ -440,7 +440,7 @@ class ReplaceableTxPublisherSpec extends TestKitBaseClass with AnyFunSuiteLike w
       // Our peer publishes a splice transaction that spends the funding output and one of their wallet inputs, without
       // sending us their tx_signatures (which means we're force-closing with the previous commitment).
       val attackerKey = randomKey()
-      val attackerTx = sendToAddress(computeP2WpkhAddress(attackerKey.publicKey, Block.RegtestGenesisBlock.hash), 100_000 sat, probe)
+      val attackerTx = sendToAddress(computeBIP84Address(attackerKey.publicKey, Block.RegtestGenesisBlock.hash), 100_000 sat, probe)
       // When using zero-conf, the funding transaction must stay unconfirmed.
       if (!zeroConf) generateBlocks(1)
       val attackerInput = OutPoint(attackerTx, attackerTx.txOut.indexWhere(_.publicKeyScript == Script.write(Script.pay2wpkh(attackerKey.publicKey))))

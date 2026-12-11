@@ -35,28 +35,10 @@ case class Satoshi(private val underlying: Long) extends BtcAmount with Ordered[
 
 case class MilliBtc(private val underlying: BigDecimal) extends BtcAmount with Ordered[MilliBtc] {
   // @formatter:off
-  def +(other: MilliBtc): MilliBtc = MilliBtc(underlying + other.underlying)
-  def -(other: MilliBtc): MilliBtc = MilliBtc(underlying - other.underlying)
-  def unary_- : MilliBtc = MilliBtc(-underlying)
-  def *(m: Long): MilliBtc = MilliBtc(underlying * m)
-  def *(m: Double): MilliBtc = MilliBtc(underlying * m)
-  def /(d: Long): MilliBtc = MilliBtc(underlying / d)
   def compare(other: MilliBtc): Int = underlying.compare(other.underlying)
-  def max(other: BtcAmount): MilliBtc = other match {
-    case other: Satoshi => if (underlying > other.toMilliBtc.underlying) this else other.toMilliBtc
-    case other: MilliBtc => if (underlying > other.underlying) this else other
-    case other: Btc => if (underlying > other.toMilliBtc.underlying) this else other.toMilliBtc
-  }
-  def min(other: BtcAmount): MilliBtc = other match {
-    case other: Satoshi => if (underlying < other.toMilliBtc.underlying) this else other.toMilliBtc
-    case other: MilliBtc => if (underlying < other.underlying) this else other
-    case other: Btc => if (underlying < other.toMilliBtc.underlying) this else other.toMilliBtc
-  }
   def toBtc: Btc = Btc(underlying / 1000)
   def toSatoshi: Satoshi = toBtc.toSatoshi
-  def toBigDecimal: BigDecimal = underlying
   def toDouble: Double = underlying.toDouble
-  def toLong: Long = underlying.toLong
   override def toString = s"${milliBtcFormat.format(underlying)} mBTC"
   // @formatter:on
 }
@@ -68,25 +50,12 @@ case class Btc(private val underlying: BigDecimal) extends BtcAmount with Ordere
   def +(other: Btc): Btc = Btc(underlying + other.underlying)
   def -(other: Btc): Btc = Btc(underlying - other.underlying)
   def unary_- : Btc = Btc(-underlying)
-  def *(m: Long): Btc = Btc(underlying * m)
   def *(m: Double): Btc = Btc(underlying * m)
-  def /(d: Long): Btc = Btc(underlying / d)
   def compare(other: Btc): Int = underlying.compare(other.underlying)
-  def max(other: BtcAmount): Btc = other match {
-    case other: Satoshi => if (underlying > other.toBtc.underlying) this else other.toBtc
-    case other: MilliBtc => if (underlying > other.toBtc.underlying) this else other.toBtc
-    case other: Btc => if (underlying > other.underlying) this else other
-  }
-  def min(other: BtcAmount): Btc = other match {
-    case other: Satoshi => if (underlying < other.toBtc.underlying) this else other.toBtc
-    case other: MilliBtc => if (underlying < other.toBtc.underlying) this else other.toBtc
-    case other: Btc => if (underlying < other.underlying) this else other
-  }
   def toMilliBtc: MilliBtc = MilliBtc(underlying * 1000)
   def toSatoshi: Satoshi = Satoshi((underlying * BtcAmount.Coin).toLong)
   def toBigDecimal: BigDecimal = underlying
   def toDouble: Double = underlying.toDouble
-  def toLong: Long = underlying.toLong
   override def toString = s"${btcFormat.format(underlying)} BTC"
   // @formatter:on
 }

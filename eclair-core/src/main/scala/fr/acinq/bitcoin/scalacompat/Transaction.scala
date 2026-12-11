@@ -67,8 +67,6 @@ object TxIn extends BtcSerializer[TxIn] {
   override def read(in: Array[Byte]): TxIn = kmp2scala(bitcoin.TxIn.Companion.read(in))
 
   override def write(t: TxIn): ByteVector = ByteVector.view(bitcoin.TxIn.Companion.write(scala2kmp(t)))
-
-  val SEQUENCE_FINAL: Long = fr.acinq.bitcoin.TxIn.SEQUENCE_FINAL
 }
 
 /**
@@ -114,9 +112,7 @@ object ScriptWitness extends BtcSerializer[ScriptWitness] {
  *
  * @param stack items to be pushed on the stack
  */
-case class ScriptWitness(stack: Seq[ByteVector]) {
-  def isNull: Boolean = stack.isEmpty
-}
+case class ScriptWitness(stack: Seq[ByteVector])
 
 object Transaction extends BtcSerializer[Transaction] {
   override def read(in: Array[Byte]): Transaction = kmp2scala(bitcoin.Transaction.Companion.read(in))

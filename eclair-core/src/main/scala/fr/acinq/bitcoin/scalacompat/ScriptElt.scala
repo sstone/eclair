@@ -122,8 +122,6 @@ case object OP_INVALIDOPCODE extends ScriptElt
 object OP_PUSHDATA {
   def apply(data: ByteVector): OP_PUSHDATA = new OP_PUSHDATA(data, fr.acinq.bitcoin.OP_PUSHDATA.codeFromDataLength(data.size.toInt))
 
-  def apply(data: Array[Byte]): OP_PUSHDATA = apply(ByteVector.view(data))
-
   def apply(pub: PublicKey): OP_PUSHDATA = OP_PUSHDATA(pub.value)
 
   def apply(pub: XonlyPublicKey): OP_PUSHDATA = OP_PUSHDATA(KotlinUtils.kmp2scala(pub.pub.value))

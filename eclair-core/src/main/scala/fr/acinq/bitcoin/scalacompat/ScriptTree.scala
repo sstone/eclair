@@ -8,13 +8,6 @@ sealed trait ScriptTree {
   /** Compute the merkle root of the script tree. */
   def hash(): ByteVector32 = KotlinUtils.kmp2scala(KotlinUtils.scala2kmp(this).hash())
 
-  /** Return the first leaf with a matching script, if any. */
-  def findScript(script: ByteVector): Option[ScriptTree.Leaf] = this match {
-    case leaf: ScriptTree.Leaf if leaf.script == script => Some(leaf)
-    case _: ScriptTree.Leaf => None
-    case branch: ScriptTree.Branch => branch.left.findScript(script).orElse(branch.right.findScript(script))
-  }
-
   /** Return the first leaf with a matching leaf hash, if any. */
   def findScript(leafHash: ByteVector32): Option[ScriptTree.Leaf] = this match {
     case leaf: ScriptTree.Leaf if leaf.hash() == leafHash => Some(leaf)
@@ -35,7 +28,6 @@ object ScriptTree {
 
   object Leaf {
     // @formatter:off
-    def apply(script: ByteVector): Leaf = Leaf(script, fr.acinq.bitcoin.Script.TAPROOT_LEAF_TAPSCRIPT)
     def apply(script: Seq[ScriptElt]): Leaf = Leaf(script, fr.acinq.bitcoin.Script.TAPROOT_LEAF_TAPSCRIPT)
     def apply(script: Seq[ScriptElt], leafVersion: Int): Leaf = Leaf(Script.write(script), leafVersion)
     // @formatter:on

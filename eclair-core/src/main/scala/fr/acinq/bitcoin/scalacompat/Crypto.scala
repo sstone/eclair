@@ -23,24 +23,16 @@ object Crypto {
    * A bitcoin private key.
    * A private key is valid if it is not 0 and less than the secp256k1 curve order when interpreted as an integer (most significant byte first).
    * The probability of choosing a 32-byte string uniformly at random which is an invalid private key is negligible, so this condition is not checked by default.
-   * However, if you receive a private key from an external, untrusted source, you should call `isValid()` before actually using it.
+   * However, if you receive a private key from an external, untrusted source, you should call `priv.isValid()` before actually using it.
    */
   case class PrivateKey(priv: bitcoin.PrivateKey) {
     val value: ByteVector32 = priv.value
 
-    def add(that: PrivateKey): PrivateKey = PrivateKey(this.priv plus that.priv)
-
-    def subtract(that: PrivateKey): PrivateKey = PrivateKey(this.priv minus that.priv)
-
     def multiply(that: PrivateKey): PrivateKey = PrivateKey(this.priv times that.priv)
 
-    def +(that: PrivateKey): PrivateKey = add(that)
-
-    def -(that: PrivateKey): PrivateKey = subtract(that)
+    def +(that: PrivateKey): PrivateKey = PrivateKey(this.priv plus that.priv)
 
     def *(that: PrivateKey): PrivateKey = multiply(that)
-
-    def isValid: Boolean = priv.isValid
 
     def publicKey: PublicKey = PublicKey(priv.publicKey())
 
@@ -59,7 +51,7 @@ object Crypto {
    * A bitcoin public key (in compressed form).
    * A public key is valid if it represents a point on the secp256k1 curve.
    * The validity of this public key is not checked by default, because when you create a public key from a private key it will always be valid.
-   * However, if you receive a public key from an external, untrusted source, you should call `isValid()` before actually using it.
+   * However, if you receive a public key from an external, untrusted source, you should call `pub.isValid()` before actually using it.
    */
   case class PublicKey(pub: bitcoin.PublicKey) {
     val value: ByteVector = pub.value
@@ -68,19 +60,9 @@ object Crypto {
 
     def hash160: ByteVector = ByteVector.view(pub.hash160())
 
-    def isValid: Boolean = pub.isValid
-
-    def add(that: PublicKey): PublicKey = PublicKey(this.pub plus that.pub)
-
-    def add(that: PrivateKey): PublicKey = PublicKey(this.pub plus that.priv.publicKey())
-
-    def subtract(that: PublicKey): PublicKey = PublicKey(this.pub minus that.pub)
-
     def multiply(that: PrivateKey): PublicKey = PublicKey(this.pub times that.priv)
 
-    def +(that: PublicKey): PublicKey = add(that)
-
-    def -(that: PublicKey): PublicKey = subtract(that)
+    def +(that: PublicKey): PublicKey = PublicKey(this.pub plus that.pub)
 
     def *(that: PrivateKey): PublicKey = multiply(that)
 
@@ -97,12 +79,10 @@ object Crypto {
      * @param checkValid indicates whether or not we check that this is a valid public key; this should be used
      *                   carefully for optimization purposes
      */
-    def apply(raw: ByteVector, checkValid: Boolean = true): PublicKey = fromBin(raw, checkValid)
-
-    def fromBin(input: ByteVector, checkValid: Boolean = true): PublicKey = {
-      require(isPubKeyValidLax(input))
-      require(!checkValid || Crypto.isPubKeyValidStrict(input), "public key is invalid")
-      PublicKey(new bitcoin.PublicKey(bitcoin.PublicKey.compress(input.toArrayUnsafe)))
+    def apply(raw: ByteVector, checkValid: Boolean = true): PublicKey = {
+      require(isPubKeyValidLax(raw))
+      require(!checkValid || isPubKeyValidStrict(raw), "public key is invalid")
+      PublicKey(new bitcoin.PublicKey(bitcoin.PublicKey.compress(raw.toArrayUnsafe)))
     }
   }
 
@@ -110,22 +90,7 @@ object Crypto {
    * x-only pubkey, used with Schnorr signatures (see https://github.com/bitcoin/bips/tree/master/bip-0340)
    * we only store the x coordinate of the pubkey, the y coordinate is always even
    */
-  case class XonlyPublicKey(pub: bitcoin.XonlyPublicKey) {
-    val publicKey: PublicKey = PublicKey(pub.getPublicKey)
-
-    /**
-     * add a public key to this x-only key
-     *
-     * @param that public key
-     * @return a (key, parity) pair where `key` is the x-only-pubkey for `this` + `that` and `parity` is true if `this` + `that` is odd
-     */
-    def add(that: PublicKey): (XonlyPublicKey, Boolean) = {
-      val p = pub.plus(that.pub)
-      (XonlyPublicKey(p.getFirst), p.getSecond)
-    }
-
-    def +(that: PublicKey): (XonlyPublicKey, Boolean) = add(that)
-  }
+  case class XonlyPublicKey(pub: bitcoin.XonlyPublicKey)
 
   object XonlyPublicKey {
     def apply(pub: PublicKey) = new XonlyPublicKey(new bitcoin.XonlyPublicKey(pub.pub))
@@ -167,7 +132,7 @@ object Crypto {
    * @return true if the key is valid. Please not that this performs very basic tests and does not check that the
    *         point represented by this key is actually valid.
    */
-  def isPubKeyValidLax(key: ByteVector): Boolean = key.length match {
+  private def isPubKeyValidLax(key: ByteVector): Boolean = key.length match {
     case 65 if key(0) == 4 || key(0) == 6 || key(0) == 7 => true
     case 33 if key(0) == 2 || key(0) == 3 => true
     case _ => false
@@ -178,7 +143,7 @@ object Crypto {
    * @return true if the key is valid. This check is much more expensive than its lax version since here we check that
    *         the public key is a valid point on the secp256k1 curve
    */
-  def isPubKeyValidStrict(key: ByteVector): Boolean = isPubKeyValidLax(key) && bitcoin.Crypto.isPubKeyValid(key.toArrayUnsafe)
+  private def isPubKeyValidStrict(key: ByteVector): Boolean = isPubKeyValidLax(key) && bitcoin.Crypto.isPubKeyValid(key.toArrayUnsafe)
 
   /**
    * @param data      data

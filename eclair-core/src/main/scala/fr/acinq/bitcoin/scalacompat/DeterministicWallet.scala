@@ -15,8 +15,6 @@ object DeterministicWallet {
   case class KeyPath(keyPath: bitcoin.KeyPath) {
     val path: Seq[Long] = keyPath.path.asScala.toList.map(_.longValue())
 
-    def derive(number: Long): KeyPath = KeyPath(keyPath.derive(number))
-
     override def toString: String = keyPath.toString
   }
 
@@ -39,8 +37,6 @@ object DeterministicWallet {
   def hardened(index: Long): Long = hardenedKeyIndex + index
 
   case class ExtendedPrivateKey(priv: bitcoin.DeterministicWallet.ExtendedPrivateKey) {
-    val path: KeyPath = KeyPath(priv.path)
-
     def privateKey: PrivateKey = priv.getPrivateKey
 
     def publicKey: PublicKey = privateKey.publicKey
@@ -55,31 +51,17 @@ object DeterministicWallet {
 
     def derivePrivateKey(path: String): ExtendedPrivateKey = ExtendedPrivateKey(priv.derivePrivateKey(path))
 
-    def encode(prefix: Int): String = priv.encode(prefix)
-
     def fingerprint: Long = priv.fingerprint()
 
     override def toString: String = priv.toString
   }
 
-  def encode(input: ExtendedPrivateKey, prefix: Int): String = input.encode(prefix)
-
   case class ExtendedPublicKey(pub: bitcoin.DeterministicWallet.ExtendedPublicKey) {
-    val path: KeyPath = KeyPath(pub.path)
-
     def publicKey: PublicKey = pub.getPublicKey
 
     def derivePublicKey(index: Long): ExtendedPublicKey = ExtendedPublicKey(pub.derivePublicKey(index))
 
-    def derivePublicKey(path: Seq[Long]): ExtendedPublicKey = ExtendedPublicKey(pub.derivePublicKey(path.map(x => Long.box(x)).toList.asJava))
-
-    def derivePublicKey(path: KeyPath): ExtendedPublicKey = ExtendedPublicKey(pub.derivePublicKey(path))
-
-    def derivePublicKey(path: String): ExtendedPublicKey = ExtendedPublicKey(pub.derivePublicKey(path))
-
     def encode(prefix: Int): String = pub.encode(prefix)
-
-    def fingerprint: Long = pub.fingerprint()
 
     override def toString: String = pub.toString
   }
