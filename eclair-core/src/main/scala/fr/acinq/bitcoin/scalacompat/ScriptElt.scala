@@ -139,13 +139,7 @@ trait ScriptElts {
 
     def unapply(op: OP_PUSHDATA): Some[(ByteVector, Int)] = Some((ByteVector.view(op.data.toByteArray), op.opCode))
 
-    def isMinimal(data: ByteVector, code: Int): Boolean = if (data.length == 0) code == OP_0.getCode
-    else if (data.length == 1 && data(0) >= 1 && data(0) <= 16) code == OP_1.getCode + (data(0) - 1)
-    else if (data.length == 1 && data(0) == 0x81.toByte) code == OP_1NEGATE.getCode
-    else if (data.length <= 75) code == data.length
-    else if (data.length <= 255) code == OP_PUSHDATA1.getCode
-    else if (data.length <= 65535) code == OP_PUSHDATA2.getCode
-    else true
+    def isMinimal(data: ByteVector, code: Int): Boolean = bitcoin.OP_PUSHDATA.isMinimal(KotlinUtils.scala2kmp(data), code)
   }
 
   object OP_INVALID {

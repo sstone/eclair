@@ -55,7 +55,7 @@ package object scalacompat extends ScriptElts {
    */
   def computeBIP84Address(pub: PublicKey, chainHash: BlockHash): String = bitcoin.Bitcoin.computeP2WpkhAddress(pub, chainHash)
 
-  def addressToPublicKeyScript(chainHash: BlockHash, address: String): Either[BitcoinError, Seq[ScriptElt]] = fr.acinq.bitcoin.Bitcoin.addressToPublicKeyScript(chainHash, address).map(_.asScala.toList)
+  def addressToPublicKeyScript(chainHash: BlockHash, address: String): Either[BitcoinError, Seq[ScriptElt]] = Bitcoin.addressToPublicKeyScript(chainHash, address).map(_.asScala.toList)
 
-  def addressFromPublicKeyScript(chainHash: BlockHash, script: Seq[ScriptElt]): Either[BitcoinError, String] = fr.acinq.bitcoin.Bitcoin.addressFromPublicKeyScript(chainHash, script.asJava)
+  def addressFromPublicKeyScript(chainHash: BlockHash, script: Seq[ScriptElt]): Either[BitcoinError, String] = bitcoin.Bitcoin.addressFromPublicKeyScript(chainHash, script.asJava)
 }
