@@ -40,15 +40,6 @@ object KotlinUtils {
 
   implicit def scala2kmp(input: ScriptWitness): bitcoin.ScriptWitness = new bitcoin.ScriptWitness(input.stack.map(scala2kmp).asJava)
 
-  implicit def scala2kmp(input: ScriptTree.Leaf): bitcoin.ScriptTree.Leaf = new bitcoin.ScriptTree.Leaf(scala2kmp(input.script), input.leafVersion)
-
-  implicit def scala2kmp(input: ScriptTree.Branch): bitcoin.ScriptTree.Branch = new bitcoin.ScriptTree.Branch(scala2kmp(input.left), scala2kmp(input.right))
-
-  implicit def scala2kmp(input: ScriptTree): bitcoin.ScriptTree = input match {
-    case leaf: ScriptTree.Leaf => scala2kmp(leaf)
-    case branch: ScriptTree.Branch => scala2kmp(branch)
-  }
-
   implicit def scala2kmp(input: TaprootTweak): bitcoin.Crypto.TaprootTweak = input match {
     case TaprootTweak.KeyPathTweak => bitcoin.Crypto.TaprootTweak.KeyPathTweak.INSTANCE
     case tweak: TaprootTweak.ScriptPathTweak => new bitcoin.Crypto.TaprootTweak.ScriptPathTweak(scala2kmp(tweak.merkleRoot))

@@ -83,8 +83,8 @@ class ScriptSnapshotSpec extends AnyFunSuite {
     }
 
     def addLeaf(label: String, leaf: ScriptTree.Leaf): Unit = {
-      add(s"$label.script", leaf.script.toHex)
-      add(s"$label.leafVersion", leaf.leafVersion.toString)
+      add(s"$label.script", leaf.getScript.toHex)
+      add(s"$label.leafVersion", leaf.getLeafVersion.toString)
       add(s"$label.hash", leaf.hash().toHex)
     }
 

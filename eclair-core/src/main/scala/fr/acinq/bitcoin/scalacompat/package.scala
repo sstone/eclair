@@ -9,7 +9,7 @@ import scala.jdk.CollectionConverters.{ListHasAsScala, SeqHasAsJava}
 /**
  * see https://en.bitcoin.it/wiki/Protocol_specification
  */
-package object scalacompat extends ScriptElts {
+package object scalacompat extends ScriptElts with ScriptTrees {
 
   implicit object NumericSatoshi extends Numeric[Satoshi] {
     // @formatter:off

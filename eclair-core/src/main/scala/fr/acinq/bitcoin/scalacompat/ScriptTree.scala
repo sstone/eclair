@@ -1,37 +1,36 @@
 package fr.acinq.bitcoin.scalacompat
 
-import scodec.bits.ByteVector
+import fr.acinq.bitcoin
 
-/** Simple binary tree structure containing taproot spending scripts. */
-sealed trait ScriptTree {
+import scala.jdk.CollectionConverters.SeqHasAsJava
 
-  /** Compute the merkle root of the script tree. */
-  def hash(): ByteVector32 = KotlinUtils.kmp2scala(KotlinUtils.scala2kmp(this).hash())
+/**
+ * Taproot script trees are bitcoin-kmp's [[bitcoin.ScriptTree]] classes. This trait is mixed into the scalacompat
+ * package object so that they can be built from scripts using the usual Scala collections.
+ */
+trait ScriptTrees {
 
-  /** Return the first leaf with a matching leaf hash, if any. */
-  def findScript(leafHash: ByteVector32): Option[ScriptTree.Leaf] = this match {
-    case leaf: ScriptTree.Leaf if leaf.hash() == leafHash => Some(leaf)
-    case _: ScriptTree.Leaf => None
-    case branch: ScriptTree.Branch => branch.left.findScript(leafHash).orElse(branch.right.findScript(leafHash))
+  /** Simple binary tree structure containing taproot spending scripts. */
+  type ScriptTree = bitcoin.ScriptTree
+
+  object ScriptTree {
+    /**
+     * Multiple spending scripts can be placed in the leaves of a taproot tree. When using one of those scripts to spend
+     * funds, we only need to reveal that specific script and a merkle proof that it is a leaf of the tree.
+     */
+    type Leaf = bitcoin.ScriptTree.Leaf
+    type Branch = bitcoin.ScriptTree.Branch
+
+    object Leaf {
+      // @formatter:off
+      def apply(script: Seq[ScriptElt]): Leaf = apply(script, bitcoin.Script.TAPROOT_LEAF_TAPSCRIPT)
+      def apply(script: Seq[ScriptElt], leafVersion: Int): Leaf = new bitcoin.ScriptTree.Leaf(script.asJava, leafVersion)
+      // @formatter:on
+    }
+
+    object Branch {
+      def apply(left: ScriptTree, right: ScriptTree): Branch = new bitcoin.ScriptTree.Branch(left, right)
+    }
   }
-}
 
-object ScriptTree {
-  /**
-   * Multiple spending scripts can be placed in the leaves of a taproot tree. When using one of those scripts to spend
-   * funds, we only need to reveal that specific script and a merkle proof that it is a leaf of the tree.
-   *
-   * @param script      serialized spending script.
-   * @param leafVersion tapscript version.
-   */
-  case class Leaf(script: ByteVector, leafVersion: Int) extends ScriptTree
-
-  object Leaf {
-    // @formatter:off
-    def apply(script: Seq[ScriptElt]): Leaf = Leaf(script, fr.acinq.bitcoin.Script.TAPROOT_LEAF_TAPSCRIPT)
-    def apply(script: Seq[ScriptElt], leafVersion: Int): Leaf = Leaf(Script.write(script), leafVersion)
-    // @formatter:on
-  }
-
-  case class Branch(left: ScriptTree, right: ScriptTree) extends ScriptTree
 }
