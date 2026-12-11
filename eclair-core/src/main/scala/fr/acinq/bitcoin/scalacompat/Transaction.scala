@@ -3,7 +3,7 @@ package fr.acinq.bitcoin.scalacompat
 import fr.acinq.bitcoin
 import fr.acinq.bitcoin.scalacompat.Crypto.PrivateKey
 import fr.acinq.bitcoin.scalacompat.KotlinUtils._
-import fr.acinq.bitcoin.scalacompat.Protocol._
+import fr.acinq.bitcoin.Protocol.PROTOCOL_VERSION
 import scodec.bits.ByteVector
 
 import java.io.{InputStream, OutputStream}
@@ -53,15 +53,13 @@ object OutPoint extends BtcSerializer[OutPoint] {
  * @param hash  sha256(sha256(tx)) where tx is the transaction we want to refer to.
  * @param index index of the output in tx that we want to refer to.
  */
-case class OutPoint(hash: TxHash, index: Long) extends BtcSerializable[OutPoint] {
+case class OutPoint(hash: TxHash, index: Long) {
   // The genesis block contains inputs with index = -1, so we cannot require it to be >= 0
   require(index >= -1)
 
   val txid: TxId = TxId(hash)
 
   override def toString = s"$txid:$index"
-
-  override def serializer: BtcSerializer[OutPoint] = OutPoint
 }
 
 object TxIn extends BtcSerializer[TxIn] {
@@ -87,10 +85,8 @@ object TxIn extends BtcSerializer[TxIn] {
  *                        information is updated before inclusion into a block. Repurposed for OP_CSV (see BIPs 68 & 112)
  * @param witness         Transaction witness (i.e. what is in sig script for standard transactions).
  */
-case class TxIn(outPoint: OutPoint, signatureScript: ByteVector, sequence: Long, witness: ScriptWitness = ScriptWitness.empty) extends BtcSerializable[TxIn] {
+case class TxIn(outPoint: OutPoint, signatureScript: ByteVector, sequence: Long, witness: ScriptWitness = ScriptWitness.empty) {
   def weight(): Int = scala2kmp(this).weight()
-
-  override def serializer: BtcSerializer[TxIn] = TxIn
 }
 
 object TxOut extends BtcSerializer[TxOut] {
@@ -114,10 +110,8 @@ object TxOut extends BtcSerializer[TxOut] {
  * @param amount          amount in Satoshis
  * @param publicKeyScript public key script which sets the conditions for spending this output
  */
-case class TxOut(amount: Satoshi, publicKeyScript: ByteVector) extends BtcSerializable[TxOut] {
+case class TxOut(amount: Satoshi, publicKeyScript: ByteVector) {
   def weight(): Int = scala2kmp(this).weight()
-
-  override def serializer: BtcSerializer[TxOut] = TxOut
 }
 
 object ScriptWitness extends BtcSerializer[ScriptWitness] {
@@ -134,10 +128,8 @@ object ScriptWitness extends BtcSerializer[ScriptWitness] {
  *
  * @param stack items to be pushed on the stack
  */
-case class ScriptWitness(stack: Seq[ByteVector]) extends BtcSerializable[ScriptWitness] {
+case class ScriptWitness(stack: Seq[ByteVector]) {
   def isNull: Boolean = stack.isEmpty
-
-  override def serializer: BtcSerializer[ScriptWitness] = ScriptWitness
 }
 
 object Transaction extends BtcSerializer[Transaction] {
@@ -172,7 +164,7 @@ object Transaction extends BtcSerializer[Transaction] {
  * @param txOut    Transaction outputs
  * @param lockTime The block number or timestamp at which this transaction is locked
  */
-case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTime: Long) extends BtcSerializable[Transaction] {
+case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTime: Long) {
   lazy val kmp: fr.acinq.bitcoin.Transaction = new fr.acinq.bitcoin.Transaction(version, txIn.map(scala2kmp).asJava, txOut.map(scala2kmp).asJava, lockTime)
 
   // standard transaction hash, used to identify transactions (in transactions outputs for example)
@@ -180,8 +172,7 @@ case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTi
   lazy val txid: TxId = TxId(hash)
   // witness transaction hash that includes witness data. used to compute the witness commitment included in the coinbase
   // transaction of segwit blocks
-  lazy val whash: ByteVector32 = Crypto.hash256(Transaction.write(this))
-  lazy val wtxid: ByteVector32 = whash.reverse
+  lazy val wtxid: ByteVector32 = Crypto.hash256(Transaction.write(this)).reverse
   lazy val bin: ByteVector = Transaction.write(this)
 
   // this is much easier to use than Scala's default toString
@@ -341,8 +332,6 @@ case class Transaction(version: Long, txIn: Seq[TxIn], txOut: Seq[TxOut], lockTi
   def correctlySpends(inputs: Seq[Transaction], scriptFlags: Int): Unit = {
     kmp.correctlySpends(inputs.map(scala2kmp).asJava, scriptFlags)
   }
-
-  override def serializer: BtcSerializer[Transaction] = Transaction
 
   private def spentOutputs(inputs: Seq[TxOut]): bitcoin.SpentOutputs = new bitcoin.SpentOutputs(inputs.map(scala2kmp).asJava)
 }

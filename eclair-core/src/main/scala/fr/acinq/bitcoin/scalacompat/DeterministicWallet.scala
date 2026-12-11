@@ -39,11 +39,7 @@ object DeterministicWallet {
   def hardened(index: Long): Long = hardenedKeyIndex + index
 
   case class ExtendedPrivateKey(priv: bitcoin.DeterministicWallet.ExtendedPrivateKey) {
-    val secretkeybytes: ByteVector32 = priv.secretkeybytes
-    val chaincode: ByteVector32 = priv.chaincode
-    val depth: Int = priv.depth
     val path: KeyPath = KeyPath(priv.path)
-    val parent: Long = priv.parent
 
     def privateKey: PrivateKey = priv.getPrivateKey
 
@@ -69,11 +65,7 @@ object DeterministicWallet {
   def encode(input: ExtendedPrivateKey, prefix: Int): String = input.encode(prefix)
 
   case class ExtendedPublicKey(pub: bitcoin.DeterministicWallet.ExtendedPublicKey) {
-    val publickeybytes: ByteVector = pub.publickeybytes
-    val chaincode: ByteVector32 = pub.chaincode
-    val depth: Int = pub.depth
     val path: KeyPath = KeyPath(pub.path)
-    val parent: Long = pub.parent
 
     def publicKey: PublicKey = pub.getPublicKey
 

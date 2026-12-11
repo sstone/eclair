@@ -39,11 +39,7 @@ object ByteVector64 {
   implicit def byteVector64toByteVector(h: ByteVector64): ByteVector = h.bytes
 }
 
-object Protocol {
-  val PROTOCOL_VERSION = 70015
-}
-
-import Protocol._
+import fr.acinq.bitcoin.Protocol.PROTOCOL_VERSION
 
 trait BtcSerializer[T] {
   /**
@@ -101,8 +97,4 @@ trait BtcSerializer[T] {
   def read(in: String): T = read(in, PROTOCOL_VERSION)
 
   def validate(t: T): Unit = {}
-}
-
-trait BtcSerializable[T] {
-  def serializer: BtcSerializer[T]
 }
