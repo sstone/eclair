@@ -3,7 +3,6 @@ package fr.acinq.bitcoin
 import fr.acinq.bitcoin
 import fr.acinq.bitcoin.scalacompat.Crypto.PublicKey
 import fr.acinq.bitcoin.scalacompat.KotlinUtils._
-import scodec.bits.ByteVector
 
 import scala.jdk.CollectionConverters.{ListHasAsScala, SeqHasAsJava}
 
@@ -49,25 +48,6 @@ package object scalacompat {
   implicit def millibtc2btc(input: MilliBtc): Btc = input.toBtc
   // @formatter:on
 
-  def isAnyoneCanPay(sighashType: Int): Boolean = (sighashType & SigHash.SIGHASH_ANYONECANPAY) != 0
-
-  def isHashSingle(sighashType: Int): Boolean = (sighashType & 0x1f) == bitcoin.SigHash.SIGHASH_SINGLE
-
-  def isHashNone(sighashType: Int): Boolean = (sighashType & 0x1f) == bitcoin.SigHash.SIGHASH_NONE
-
-  def computeP2PkhAddress(pub: PublicKey, chainHash: BlockHash): String = bitcoin.Bitcoin.computeP2PkhAddress(pub, chainHash)
-
-  def computeBIP44Address(pub: PublicKey, chainHash: BlockHash): String = computeP2PkhAddress(pub, chainHash)
-
-  /**
-   * @param pub       public key
-   * @param chainHash chain hash (i.e. hash of the genesis block of the chain we're on)
-   * @return the p2swh-of-p2pkh address for this key). It is a Base58 address that is compatible with most bitcoin wallets
-   */
-  def computeP2ShOfP2WpkhAddress(pub: PublicKey, chainHash: BlockHash): String = bitcoin.Bitcoin.computeP2ShOfP2WpkhAddress(pub, chainHash)
-
-  def computeBIP49Address(pub: PublicKey, chainHash: BlockHash): String = computeP2ShOfP2WpkhAddress(pub, chainHash)
-
   /**
    * @param pub       public key
    * @param chainHash chain hash (i.e. hash of the genesis block of the chain we're on)
@@ -77,20 +57,6 @@ package object scalacompat {
   def computeP2WpkhAddress(pub: PublicKey, chainHash: BlockHash): String = bitcoin.Bitcoin.computeP2WpkhAddress(pub, chainHash)
 
   def computeBIP84Address(pub: PublicKey, chainHash: BlockHash): String = computeP2WpkhAddress(pub, chainHash)
-
-  /**
-   * @param chainHash hash of the chain (i.e. hash of the genesis block of the chain we're on)
-   * @param script    public key script
-   * @return the address of this public key script on this chain
-   */
-  def computeScriptAddress(chainHash: BlockHash, script: Seq[ScriptElt]): Either[BitcoinError, String] = addressFromPublicKeyScript(chainHash, script)
-
-  /**
-   * @param chainHash hash of the chain (i.e. hash of the genesis block of the chain we're on)
-   * @param script    public key script
-   * @return the address of this public key script on this chain
-   */
-  def computeScriptAddress(chainHash: BlockHash, script: ByteVector): Either[BitcoinError, String] = fr.acinq.bitcoin.Bitcoin.addressFromPublicKeyScript(chainHash, script.toArrayUnsafe)
 
   def addressToPublicKeyScript(chainHash: BlockHash, address: String): Either[BitcoinError, Seq[ScriptElt]] = fr.acinq.bitcoin.Bitcoin.addressToPublicKeyScript(chainHash, address).map(_.asScala.map(kmp2scala).toList)
 

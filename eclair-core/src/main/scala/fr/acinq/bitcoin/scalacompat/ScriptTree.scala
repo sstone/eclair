@@ -21,17 +21,6 @@ sealed trait ScriptTree {
     case _: ScriptTree.Leaf => None
     case branch: ScriptTree.Branch => branch.left.findScript(leafHash).orElse(branch.right.findScript(leafHash))
   }
-
-  /**
-   * Compute a merkle proof for the given script leaf.
-   * This merkle proof is encoded for creating control blocks in taproot script path witnesses.
-   * If the leaf doesn't belong to the script tree, this function will return None.
-   */
-  def merkleProof(leafHash: ByteVector32): Option[ByteVector] = {
-    val proof_opt = KotlinUtils.scala2kmp(this).merkleProof(KotlinUtils.scala2kmp(leafHash))
-    if (proof_opt == null) None else Some(ByteVector(proof_opt))
-  }
-
 }
 
 object ScriptTree {

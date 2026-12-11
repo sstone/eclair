@@ -40,19 +40,11 @@ object Crypto {
 
     def *(that: PrivateKey): PrivateKey = multiply(that)
 
-    def isZero: Boolean = priv.value.equals(fr.acinq.bitcoin.ByteVector32.Zeroes)
-
     def isValid: Boolean = priv.isValid
 
     def publicKey: PublicKey = PublicKey(priv.publicKey())
 
     def xOnlyPublicKey(): XonlyPublicKey = XonlyPublicKey(priv.xOnlyPublicKey())
-
-    /**
-     * @param prefix Private key prefix
-     * @return the private key in Base58 (WIF) compressed format
-     */
-    def toBase58(prefix: Byte): String = priv.toBase58(prefix)
 
     def toHex: String = priv.toHex
 
@@ -61,23 +53,6 @@ object Crypto {
 
   object PrivateKey {
     def apply(data: ByteVector): PrivateKey = PrivateKey(new bitcoin.PrivateKey(data.toArrayUnsafe))
-
-    /**
-     * @param data serialized private key in bitcoin format
-     * @return the de-serialized key
-     */
-    def fromBin(data: ByteVector): (PrivateKey, Boolean) = {
-      val compressed = data.length match {
-        case 32 => false
-        case 33 if data.last == 1.toByte => true
-      }
-      (PrivateKey(data), compressed)
-    }
-
-    def fromBase58(value: String, prefix: Byte): (PrivateKey, Boolean) = {
-      val p = bitcoin.PrivateKey.fromBase58(value, prefix)
-      (p.getFirst, p.getSecond)
-    }
   }
 
   /**
@@ -138,25 +113,6 @@ object Crypto {
   case class XonlyPublicKey(pub: bitcoin.XonlyPublicKey) {
     val publicKey: PublicKey = PublicKey(pub.getPublicKey)
 
-    def tweak(tapTweak: TaprootTweak): ByteVector32 = pub.tweak(scala2kmp(tapTweak))
-
-    /**
-     * "tweaks" this key with an optional merkle root
-     *
-     * @param tapTweak taproot tweak
-     * @return an (x-only pubkey, parity) pair
-     */
-    def outputKey(tapTweak: TaprootTweak): (XonlyPublicKey, Boolean) = {
-      val p = pub.outputKey(scala2kmp(tapTweak))
-      (XonlyPublicKey(p.getFirst), p.getSecond)
-    }
-
-    /** Tweak this key with the merkle root of the given script tree. */
-    def outputKey(scriptTree: ScriptTree): (XonlyPublicKey, Boolean) = outputKey(TaprootTweak.ScriptPathTweak(scriptTree))
-
-    /** Tweak this key with the merkle root provided. */
-    def outputKey(merkleRoot: ByteVector32): (XonlyPublicKey, Boolean) = outputKey(TaprootTweak.ScriptPathTweak(merkleRoot))
-
     /**
      * add a public key to this x-only key
      *
@@ -184,8 +140,6 @@ object Crypto {
    */
   def ecdh(priv: PrivateKey, pub: PublicKey): ByteVector32 = ByteVector32(ByteVector.view(bitcoin.Crypto.ecdh(priv.priv, pub.pub)))
 
-  def hmac512(key: ByteVector, data: ByteVector): ByteVector = ByteVector.view(bitcoin.Crypto.hmac512(key.toArrayUnsafe, data.toArrayUnsafe))
-
   def sha256(x: ByteVector): ByteVector32 = ByteVector32(ByteVector.view(bitcoin.Crypto.sha256(x)))
 
   def ripemd160(x: ByteVector): ByteVector = ByteVector.view(bitcoin.Crypto.ripemd160(x))
@@ -208,14 +162,6 @@ object Crypto {
    */
   def hash256(input: ByteVector): ByteVector32 = ByteVector32(ByteVector.view(bitcoin.Crypto.hash256(input.toArrayUnsafe)))
 
-  def isDERSignature(sig: ByteVector): Boolean = bitcoin.Crypto.isDERSignature(sig.toArrayUnsafe)
-
-  def isLowDERSignature(sig: ByteVector): Boolean = bitcoin.Crypto.isLowDERSignature(sig.toArrayUnsafe)
-
-  def checkSignatureEncoding(sig: ByteVector, flags: Int): Boolean = bitcoin.Crypto.checkSignatureEncoding(sig.toArrayUnsafe, flags)
-
-  def checkPubKeyEncoding(key: ByteVector, flags: Int, sigVersion: Int): Boolean = bitcoin.Crypto.checkPubKeyEncoding(key.toArrayUnsafe, flags, sigVersion)
-
   /**
    * @param key serialized public key
    * @return true if the key is valid. Please not that this performs very basic tests and does not check that the
@@ -234,12 +180,6 @@ object Crypto {
    */
   def isPubKeyValidStrict(key: ByteVector): Boolean = isPubKeyValidLax(key) && bitcoin.Crypto.isPubKeyValid(key.toArrayUnsafe)
 
-  def isPubKeyCompressedOrUncompressed(key: ByteVector): Boolean = bitcoin.Crypto.isPubKeyCompressedOrUncompressed(key.toArrayUnsafe)
-
-  def isPubKeyCompressed(key: ByteVector): Boolean = bitcoin.Crypto.isPubKeyCompressed(key.toArrayUnsafe)
-
-  def isDefinedHashTypeSignature(sig: ByteVector): Boolean = bitcoin.Crypto.isDefinedHashTypeSignature(sig.toArrayUnsafe)
-
   /**
    * @param data      data
    * @param signature signature
@@ -257,12 +197,6 @@ object Crypto {
   def verifySignatureSchnorr(data: ByteVector32, signature: ByteVector64, publicKey: XonlyPublicKey): Boolean = {
     bitcoin.Crypto.verifySignatureSchnorr(data, signature, publicKey.pub)
   }
-
-  /**
-   * @param privateKey private key
-   * @return the corresponding public key
-   */
-  def publicKeyFromPrivateKey(privateKey: ByteVector): PublicKey = PrivateKey(privateKey).publicKey
 
   /**
    * Sign data with a private key, using RCF6979 deterministic signatures
@@ -302,6 +236,4 @@ object Crypto {
     val p = bitcoin.Crypto.recoverPublicKey(signature, message.toArrayUnsafe)
     (PublicKey(p.getFirst), PublicKey(p.getSecond))
   }
-
-  def taggedHash(input: Array[Byte], tag: String): ByteVector32 = bitcoin.Crypto.taggedHash(input, tag)
 }

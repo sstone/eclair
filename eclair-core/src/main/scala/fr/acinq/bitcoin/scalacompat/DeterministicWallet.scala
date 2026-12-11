@@ -5,7 +5,6 @@ import fr.acinq.bitcoin.scalacompat.Crypto.{PrivateKey, PublicKey}
 import fr.acinq.bitcoin.scalacompat.KotlinUtils._
 import scodec.bits.ByteVector
 
-import java.io.OutputStream
 import scala.jdk.CollectionConverters.{ListHasAsScala, SeqHasAsJava}
 
 /**
@@ -15,8 +14,6 @@ object DeterministicWallet {
 
   case class KeyPath(keyPath: bitcoin.KeyPath) {
     val path: Seq[Long] = keyPath.path.asScala.toList.map(_.longValue())
-
-    def lastChildNumber: Long = keyPath.getLastChildNumber
 
     def derive(number: Long): KeyPath = KeyPath(keyPath.derive(number))
 
@@ -40,8 +37,6 @@ object DeterministicWallet {
   val hardenedKeyIndex = 0x80000000L
 
   def hardened(index: Long): Long = hardenedKeyIndex + index
-
-  def isHardened(index: Long): Boolean = index >= hardenedKeyIndex
 
   case class ExtendedPrivateKey(priv: bitcoin.DeterministicWallet.ExtendedPrivateKey) {
     val secretkeybytes: ByteVector32 = priv.secretkeybytes
@@ -71,17 +66,6 @@ object DeterministicWallet {
     override def toString: String = priv.toString
   }
 
-  object ExtendedPrivateKey {
-    def apply(secretkeybytes: ByteVector32, chaincode: ByteVector32, depth: Int, derivationPath: KeyPath, parent: Long): ExtendedPrivateKey = ExtendedPrivateKey(
-      new bitcoin.DeterministicWallet.ExtendedPrivateKey(secretkeybytes, chaincode, depth, derivationPath.keyPath, parent)
-    )
-
-    def decode(input: String, parentPath: KeyPath = KeyPath.Root): (Int, ExtendedPrivateKey) = {
-      val p = bitcoin.DeterministicWallet.ExtendedPrivateKey.decode(input, parentPath.keyPath)
-      (p.getFirst, ExtendedPrivateKey(p.getSecond))
-    }
-  }
-
   def encode(input: ExtendedPrivateKey, prefix: Int): String = input.encode(prefix)
 
   case class ExtendedPublicKey(pub: bitcoin.DeterministicWallet.ExtendedPublicKey) {
@@ -109,10 +93,6 @@ object DeterministicWallet {
   }
 
   object ExtendedPublicKey {
-    def apply(publicKey: ByteVector, chaincode: ByteVector32, depth: Int, derivationPath: KeyPath, parent: Long): ExtendedPublicKey = ExtendedPublicKey(
-      new bitcoin.DeterministicWallet.ExtendedPublicKey(publicKey, chaincode, depth, derivationPath.keyPath, parent)
-    )
-
     def decode(input: String, parentPath: KeyPath = KeyPath.Root): (Int, ExtendedPublicKey) = {
       val p = bitcoin.DeterministicWallet.ExtendedPublicKey.decode(input, parentPath.keyPath)
       (p.getFirst, ExtendedPublicKey(p.getSecond))
@@ -120,10 +100,6 @@ object DeterministicWallet {
   }
 
   def encode(input: ExtendedPublicKey, prefix: Int): String = input.pub.encode(prefix)
-
-  def write(input: ExtendedPublicKey, output: OutputStream): Unit = {
-    input.pub.write(OutputStreamWrapper(output))
-  }
 
   /**
    *
@@ -133,27 +109,14 @@ object DeterministicWallet {
   def generate(seed: ByteVector): ExtendedPrivateKey = ExtendedPrivateKey(bitcoin.DeterministicWallet.generate(seed))
 
   // p2pkh mainnet
-  val xprv: Int = bitcoin.DeterministicWallet.xprv
   val xpub: Int = bitcoin.DeterministicWallet.xpub
 
-  // p2sh-of-p2wpkh mainnet
-  val yprv: Int = bitcoin.DeterministicWallet.yprv
-  val ypub: Int = bitcoin.DeterministicWallet.ypub
-
   // p2wpkh mainnet
-  val zprv: Int = bitcoin.DeterministicWallet.zprv
   val zpub: Int = bitcoin.DeterministicWallet.zpub
 
   // p2pkh testnet
-  val tprv: Int = bitcoin.DeterministicWallet.tprv
   val tpub: Int = bitcoin.DeterministicWallet.tpub
 
-  // p2sh-of-p2wpkh testnet
-  val uprv: Int = bitcoin.DeterministicWallet.uprv
-  val upub: Int = bitcoin.DeterministicWallet.upub
-
   // p2wpkh testnet
-  val vprv: Int = bitcoin.DeterministicWallet.vprv
   val vpub: Int = bitcoin.DeterministicWallet.vpub
 }
-

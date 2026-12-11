@@ -48,14 +48,6 @@ object Protocol {
 
   val PROTOCOL_VERSION = 70015
 
-  def uint8(input: InputStream): Int = {
-    val c = input.read()
-    if (c == -1) throw new EOFException("cannot read 1 byte from input")
-    c
-  }
-
-  def writeUInt8(input: Int, out: OutputStream): Unit = out.write(input & 0xff)
-
   // read n bytes or throw an exception
   private def readBytes(input: InputStream, n: Int): Array[Byte] = {
     val bin = new Array[Byte](n)
@@ -68,15 +60,10 @@ object Protocol {
     bin
   }
 
-  def uint16(input: InputStream, order: ByteOrder = ByteOrder.LITTLE_ENDIAN): Int =
-    uint16(readBytes(input, 2), order)
-
   def uint16(input: Array[Byte], order: ByteOrder): Int = {
     val buffer = ByteBuffer.wrap(input).order(order)
     buffer.getShort & 0xFFFF
   }
-
-  def writeUInt16(input: Int, out: OutputStream, order: ByteOrder = ByteOrder.LITTLE_ENDIAN): Unit = out.write(writeUInt16(input, order).toArrayUnsafe)
 
   def writeUInt16(input: Int, order: ByteOrder): ByteVector = {
     val bin = new Array[Byte](2)
@@ -94,31 +81,11 @@ object Protocol {
     buffer.getInt() & 0xFFFFFFFFL
   }
 
-  def uint32(input: ByteVector, order: ByteOrder): Long = {
-    input.toLong(signed = false, ByteOrdering.fromJava(order))
-  }
-
-  def writeUInt32(input: Long, out: OutputStream, order: ByteOrder = ByteOrder.LITTLE_ENDIAN): Unit = out.write(writeUInt32(input, order).toArrayUnsafe)
-
-  def writeUInt32(input: Long, order: ByteOrder): ByteVector = {
-    val bin = new Array[Byte](4)
-    val buffer = ByteBuffer.wrap(bin).order(order)
-    buffer.putInt((input & 0xffffffff).toInt)
-    ByteVector.view(bin)
-  }
-
-  def writeUInt32(input: Long): ByteVector = writeUInt32(input, ByteOrder.LITTLE_ENDIAN)
-
-  def uint64(input: InputStream, order: ByteOrder = ByteOrder.LITTLE_ENDIAN): Long =
-    uint64(readBytes(input, 8), order)
-
 
   def uint64(input: Array[Byte], order: ByteOrder): Long = {
     val buffer = ByteBuffer.wrap(input).order(order)
     buffer.getLong()
   }
-
-  def writeUInt64(input: Long, out: OutputStream, order: ByteOrder = ByteOrder.LITTLE_ENDIAN): Unit = out.write(writeUInt64(input, order).toArrayUnsafe)
 
   def writeUInt64(input: Long, order: ByteOrder): ByteVector = {
     val bin = new Array[Byte](8)

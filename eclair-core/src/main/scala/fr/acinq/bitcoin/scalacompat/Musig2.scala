@@ -92,18 +92,6 @@ object Musig2 {
   }
 
   /**
-   * Aggregate partial musig2 signatures into a valid schnorr signature for the given arbitrary message.
-   *
-   * @param partialSigs  partial musig2 signatures of all participants of the musig2 session.
-   * @param msg          message signed.
-   * @param publicKeys   public keys of all participants of the musig2 session: callers must verify that all public keys are valid.
-   * @param publicNonces public nonces of all participants of the musig2 session.
-   */
-  def aggregatePartialSignatures(partialSigs: Seq[ByteVector32], msg: ByteVector32, publicKeys: Seq[PublicKey], publicNonces: Seq[IndividualNonce]): Either[Throwable, ByteVector64] = {
-    musig2.Musig2.aggregatePartialSignatures(partialSigs.map(scala2kmp).asJava, msg, publicKeys.map(scala2kmp).asJava, publicNonces.map(n => new musig2.IndividualNonce(n.data.toArray)).asJava).map(kmp2scala)
-  }
-
-  /**
    * Create a partial musig2 signature for the given taproot input key path.
    *
    * @param privateKey     private key of the signing participant.
