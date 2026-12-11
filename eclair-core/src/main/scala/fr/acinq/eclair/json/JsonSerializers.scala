@@ -154,7 +154,7 @@ object ByteVector64Serializer extends MinimalSerializer({
 })
 
 object IndividualNonceSerializer extends MinimalSerializer({
-  case x: IndividualNonce => JString(x.data.toHex)
+  case x: IndividualNonce => JString(ByteVector.view(x.toByteArray).toHex)
 })
 
 object UInt64Serializer extends MinimalSerializer({

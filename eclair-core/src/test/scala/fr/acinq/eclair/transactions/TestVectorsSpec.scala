@@ -584,8 +584,7 @@ class SimpleTaprootCommitmentsTestVectorSpec extends AnyFunSuite {
     val uncompressedPublicKey = PublicKey(serialized.takeRight(33)).toUncompressedBin
     val publicKeyX = uncompressedPublicKey.drop(1).take(32).reverse
     val publicKeyY = uncompressedPublicKey.takeRight(32).reverse
-    val sec = new fr.acinq.bitcoin.crypto.musig2.SecretNonce((hex"220EDCF1" ++ serialized.take(64) ++ publicKeyX ++ publicKeyY).toArrayUnsafe)
-    SecretNonce(sec)
+    new SecretNonce((hex"220EDCF1" ++ serialized.take(64) ++ publicKeyX ++ publicKeyY).toArrayUnsafe)
   }
 
   test("simple-taproot-commitments (Bolt3 reference test vector)") {
