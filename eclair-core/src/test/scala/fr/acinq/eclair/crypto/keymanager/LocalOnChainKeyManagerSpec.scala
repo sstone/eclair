@@ -17,7 +17,7 @@ class LocalOnChainKeyManagerSpec extends AnyFunSuite {
 
   import fr.acinq.bitcoin.scalacompat.KotlinUtils._
 
-  implicit def scala2kmpScript(input: Seq[ScriptElt]): java.util.List[fr.acinq.bitcoin.ScriptElt] = input.map(scala2kmp).asJava
+  implicit def scala2kmpScript(input: Seq[ScriptElt]): java.util.List[ScriptElt] = input.asJava
 
   test("sign psbt (non-reg test)") {
     val entropy = ByteVector.fromValidHex("01" * 32)

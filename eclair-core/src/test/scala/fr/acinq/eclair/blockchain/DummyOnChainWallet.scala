@@ -170,7 +170,7 @@ class SingleKeyOnChainWallet extends OnChainWallet with OnChainAddressCache {
   override def signPsbt(psbt: Psbt, ourInputs: Seq[Int], ourOutputs: Seq[Int])(implicit ec: ExecutionContext): Future[ProcessPsbtResponse] = {
     import scala.jdk.CollectionConverters.SeqHasAsJava
 
-    implicit def scala2kmpScript(input: Seq[ScriptElt]): java.util.List[fr.acinq.bitcoin.ScriptElt] = input.map(scala2kmp).asJava
+    implicit def scala2kmpScript(input: Seq[ScriptElt]): java.util.List[ScriptElt] = input.asJava
 
     // We update all of our inputs (p2wpkh or p2tr).
     val updatedInputs = KotlinUtils.kmp2scala(psbt.global.tx).txIn.foldLeft(psbt) {

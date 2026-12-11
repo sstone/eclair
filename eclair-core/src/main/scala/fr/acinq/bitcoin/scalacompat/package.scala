@@ -9,7 +9,7 @@ import scala.jdk.CollectionConverters.{ListHasAsScala, SeqHasAsJava}
 /**
  * see https://en.bitcoin.it/wiki/Protocol_specification
  */
-package object scalacompat {
+package object scalacompat extends ScriptElts {
 
   implicit object NumericSatoshi extends Numeric[Satoshi] {
     // @formatter:off
@@ -55,7 +55,7 @@ package object scalacompat {
    */
   def computeBIP84Address(pub: PublicKey, chainHash: BlockHash): String = bitcoin.Bitcoin.computeP2WpkhAddress(pub, chainHash)
 
-  def addressToPublicKeyScript(chainHash: BlockHash, address: String): Either[BitcoinError, Seq[ScriptElt]] = fr.acinq.bitcoin.Bitcoin.addressToPublicKeyScript(chainHash, address).map(_.asScala.map(kmp2scala).toList)
+  def addressToPublicKeyScript(chainHash: BlockHash, address: String): Either[BitcoinError, Seq[ScriptElt]] = fr.acinq.bitcoin.Bitcoin.addressToPublicKeyScript(chainHash, address).map(_.asScala.toList)
 
-  def addressFromPublicKeyScript(chainHash: BlockHash, script: Seq[ScriptElt]): Either[BitcoinError, String] = fr.acinq.bitcoin.Bitcoin.addressFromPublicKeyScript(chainHash, script.map(scala2kmp).asJava)
+  def addressFromPublicKeyScript(chainHash: BlockHash, script: Seq[ScriptElt]): Either[BitcoinError, String] = fr.acinq.bitcoin.Bitcoin.addressFromPublicKeyScript(chainHash, script.asJava)
 }

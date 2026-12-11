@@ -11,13 +11,13 @@ object Script {
 
   def parse(blob: ByteVector): List[ScriptElt] = parse(blob.toArrayUnsafe)
 
-  def parse(blob: Array[Byte]): List[ScriptElt] = bitcoin.Script.parse(blob).asScala.toList.map(kmp2scala)
+  def parse(blob: Array[Byte]): List[ScriptElt] = bitcoin.Script.parse(blob).asScala.toList
 
-  def write(script: Seq[ScriptElt]): ByteVector = ByteVector.view(bitcoin.Script.write(script.map(scala2kmp).asJava))
+  def write(script: Seq[ScriptElt]): ByteVector = ByteVector.view(bitcoin.Script.write(script.asJava))
 
   def encodeNumber(value: Long): ByteVector = ByteVector.view(bitcoin.Script.encodeNumber(value).toByteArray)
 
-  def isNativeWitnessScript(script: Seq[ScriptElt]): Boolean = bitcoin.Script.isNativeWitnessScript(script.map(scala2kmp).asJava)
+  def isNativeWitnessScript(script: Seq[ScriptElt]): Boolean = bitcoin.Script.isNativeWitnessScript(script.asJava)
 
   def isNativeWitnessScript(script: ByteVector): Boolean = bitcoin.Script.isNativeWitnessScript(script)
 
@@ -29,7 +29,7 @@ object Script {
    *                as required signatures)
    * @return a multisig redeem script
    */
-  def createMultiSigMofN(m: Int, pubkeys: Seq[PublicKey]): Seq[ScriptElt] = bitcoin.Script.createMultiSigMofN(m, pubkeys.map(_.pub).asJava).asScala.map(kmp2scala).toList
+  def createMultiSigMofN(m: Int, pubkeys: Seq[PublicKey]): Seq[ScriptElt] = bitcoin.Script.createMultiSigMofN(m, pubkeys.map(_.pub).asJava).asScala.toList
 
   /**
    * @param pubKeys are the public keys signatures will be checked against.
@@ -42,7 +42,7 @@ object Script {
    * @param pubKeyHash public key hash
    * @return a pay-to-public-key-hash script
    */
-  def pay2pkh(pubKeyHash: ByteVector): Seq[ScriptElt] = bitcoin.Script.pay2pkh(pubKeyHash.toArrayUnsafe).asScala.map(kmp2scala).toList
+  def pay2pkh(pubKeyHash: ByteVector): Seq[ScriptElt] = bitcoin.Script.pay2pkh(pubKeyHash.toArrayUnsafe).asScala.toList
 
   /**
    * @param pubKey public key
@@ -60,7 +60,7 @@ object Script {
    * @param script bitcoin script
    * @return a pay-to-script script
    */
-  def pay2sh(script: ByteVector): Seq[ScriptElt] = bitcoin.Script.pay2sh(script.toArrayUnsafe).asScala.map(kmp2scala).toList
+  def pay2sh(script: ByteVector): Seq[ScriptElt] = bitcoin.Script.pay2sh(script.toArrayUnsafe).asScala.toList
 
   /**
    * @param script bitcoin script
@@ -72,13 +72,13 @@ object Script {
    * @param script bitcoin script
    * @return a pay-to-witness-script script
    */
-  def pay2wsh(script: ByteVector): Seq[ScriptElt] = bitcoin.Script.pay2wsh(script.toArrayUnsafe).asScala.map(kmp2scala).toList
+  def pay2wsh(script: ByteVector): Seq[ScriptElt] = bitcoin.Script.pay2wsh(script.toArrayUnsafe).asScala.toList
 
   /**
    * @param pubKeyHash public key hash
    * @return a pay-to-witness-public-key-hash script
    */
-  def pay2wpkh(pubKeyHash: ByteVector): Seq[ScriptElt] = bitcoin.Script.pay2wpkh(pubKeyHash.toArrayUnsafe).asScala.map(kmp2scala).toList
+  def pay2wpkh(pubKeyHash: ByteVector): Seq[ScriptElt] = bitcoin.Script.pay2wpkh(pubKeyHash.toArrayUnsafe).asScala.toList
 
   /**
    * @param pubKey public key
@@ -86,7 +86,7 @@ object Script {
    */
   def pay2wpkh(pubKey: PublicKey): Seq[ScriptElt] = pay2wpkh(pubKey.hash160)
 
-  def isPay2wpkh(script: Seq[ScriptElt]): Boolean = bitcoin.Script.isPay2wpkh(script.map(scala2kmp).asJava)
+  def isPay2wpkh(script: Seq[ScriptElt]): Boolean = bitcoin.Script.isPay2wpkh(script.asJava)
 
   /**
    * @param pubKey public key
@@ -99,7 +99,7 @@ object Script {
    * @param internalKey internal public key that will be tweaked with the [scripts] provided.
    * @param scriptsRoot spending scripts that can be used instead of key-path spending.
    */
-  def pay2tr(internalKey: XonlyPublicKey, scriptsRoot: ByteVector32): Seq[ScriptElt] = bitcoin.Script.pay2tr(internalKey.pub, scriptsRoot).asScala.map(kmp2scala).toList
+  def pay2tr(internalKey: XonlyPublicKey, scriptsRoot: ByteVector32): Seq[ScriptElt] = bitcoin.Script.pay2tr(internalKey.pub, scriptsRoot).asScala.toList
 
   /**
    * @param internalKey internal public key that will be tweaked with the [scripts] provided.
@@ -111,9 +111,9 @@ object Script {
    * @param internalKey  internal public key that will be tweaked with the provided [taprootTweak].
    * @param taprootTweak tweak to apply to [internalKey].
    */
-  def pay2tr(internalKey: XonlyPublicKey, taprootTweak: Crypto.TaprootTweak): Seq[ScriptElt] = bitcoin.Script.pay2tr(internalKey.pub, taprootTweak).asScala.map(kmp2scala).toList
+  def pay2tr(internalKey: XonlyPublicKey, taprootTweak: Crypto.TaprootTweak): Seq[ScriptElt] = bitcoin.Script.pay2tr(internalKey.pub, taprootTweak).asScala.toList
 
-  def isPay2tr(script: Seq[ScriptElt]): Boolean = bitcoin.Script.isPay2tr(script.map(scala2kmp).asJava)
+  def isPay2tr(script: Seq[ScriptElt]): Boolean = bitcoin.Script.isPay2tr(script.asJava)
 
   /** NB: callers must ensure that they use the correct taproot tweak when generating their signature. */
   def witnessKeyPathPay2tr(sig: ByteVector64, sighash: Int = bitcoin.SigHash.SIGHASH_DEFAULT): ScriptWitness = bitcoin.Script.witnessKeyPathPay2tr(sig, sighash)
@@ -127,7 +127,7 @@ object Script {
   def witnessScriptPathPay2tr(internalKey: XonlyPublicKey, script: ScriptTree.Leaf, witness: ScriptWitness, scriptTree: ScriptTree): ScriptWitness = bitcoin.Script.witnessScriptPathPay2tr(internalKey.pub, scala2kmp(script), witness, scala2kmp(scriptTree))
 
   /** Standard P2A (pay-to-anchor) output. */
-  val pay2anchor: Seq[ScriptElt] = bitcoin.Script.pay2anchor.asScala.map(kmp2scala).toList
+  val pay2anchor: Seq[ScriptElt] = bitcoin.Script.pay2anchor.asScala.toList
 
   /** An empty witness script must be used to spend [[pay2anchor]] outputs. */
   val witnessPay2anchor: ScriptWitness = bitcoin.Script.witnessPay2anchor
