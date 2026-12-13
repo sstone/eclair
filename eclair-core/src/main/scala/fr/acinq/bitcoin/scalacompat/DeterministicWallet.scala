@@ -12,16 +12,12 @@ import scala.jdk.CollectionConverters.{ListHasAsScala, SeqHasAsJava}
  */
 object DeterministicWallet {
 
-  case class KeyPath(keyPath: bitcoin.KeyPath) {
-    val path: Seq[Long] = keyPath.path.asScala.toList.map(_.longValue())
-
-    override def toString: String = keyPath.toString
-  }
+  type KeyPath = bitcoin.KeyPath
 
   object KeyPath {
-    val Root: KeyPath = KeyPath(new bitcoin.KeyPath(""))
+    val Root: KeyPath = new bitcoin.KeyPath("")
 
-    def apply(path: Seq[Long]): KeyPath = KeyPath(new bitcoin.KeyPath(path.map(x => Long.box(x)).toList.asJava))
+    def apply(path: Seq[Long]): KeyPath = new bitcoin.KeyPath(path.map(x => Long.box(x)).toList.asJava)
 
     /**
      *
@@ -29,7 +25,12 @@ object DeterministicWallet {
      *             at the end means use the hardened version of the ley index (example: m/44'/0'/0'/0)
      * @return a KeyPath instance
      */
-    def apply(path: String): KeyPath = KeyPath(new bitcoin.KeyPath(path))
+    def apply(path: String): KeyPath = new bitcoin.KeyPath(path)
+  }
+
+  implicit class KeyPathOps(private val keyPath: KeyPath) extends AnyVal {
+    /** The BIP32 child numbers of this key path, as a Scala list (bitcoin-kmp's [[bitcoin.KeyPath.path]] is a Java list). */
+    def childNumbers: List[Long] = keyPath.path.asScala.toList.map(_.longValue())
   }
 
   val hardenedKeyIndex = 0x80000000L
@@ -68,7 +69,7 @@ object DeterministicWallet {
 
   object ExtendedPublicKey {
     def decode(input: String, parentPath: KeyPath = KeyPath.Root): (Int, ExtendedPublicKey) = {
-      val p = bitcoin.DeterministicWallet.ExtendedPublicKey.decode(input, parentPath.keyPath)
+      val p = bitcoin.DeterministicWallet.ExtendedPublicKey.decode(input, parentPath)
       (p.getFirst, ExtendedPublicKey(p.getSecond))
     }
   }

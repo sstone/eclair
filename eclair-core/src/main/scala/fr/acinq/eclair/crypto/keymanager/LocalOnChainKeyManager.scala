@@ -91,7 +91,7 @@ class LocalOnChainKeyManager(override val walletName: String, seed: ByteVector, 
   }
   private val rootKeyBIP86 = master.derivePrivateKey(KeyPath(rootPathBIP86))
 
-  private def addressType(keyPath: KeyPath): AddressType = keyPath.path.headOption match {
+  private def addressType(keyPath: KeyPath): AddressType = keyPath.childNumbers.headOption match {
     case Some(prefix) if prefix == hardened(86) => AddressType.P2tr
     case _ => AddressType.P2wpkh
   }
@@ -102,11 +102,11 @@ class LocalOnChainKeyManager(override val walletName: String, seed: ByteVector, 
    * node could otherwise provide a derivation path for which we can derive keys but that our watch-only wallet doesn't
    * track (e.g. a deeper branch): we would be unable to find the funds sent to those keys.
    */
-  private def isOurKeyPath(keyPath: KeyPath, addressType: AddressType): Boolean = keyPath.path match {
+  private def isOurKeyPath(keyPath: KeyPath, addressType: AddressType): Boolean = keyPath.childNumbers match {
     case Seq(purpose, coinType, account, change, index) =>
       val expectedRoot = addressType match {
-        case AddressType.P2wpkh => KeyPath(rootPathBIP84).path
-        case AddressType.P2tr => KeyPath(rootPathBIP86).path
+        case AddressType.P2wpkh => KeyPath(rootPathBIP84).childNumbers
+        case AddressType.P2tr => KeyPath(rootPathBIP86).childNumbers
       }
       Seq(purpose, coinType) == expectedRoot && account >= hardened(0) && (change == 0L || change == 1L) && index < hardened(0)
     case _ => false

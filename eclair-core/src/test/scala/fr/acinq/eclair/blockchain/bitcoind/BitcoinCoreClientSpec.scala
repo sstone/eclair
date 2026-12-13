@@ -2070,13 +2070,13 @@ class BitcoinCoreClientWithEclairSignerSpec extends BitcoinCoreClientSpec {
       wallet.getReceiveAddress(Some(AddressType.P2wpkh)).pipeTo(sender.ref)
       val address = sender.expectMsgType[String]
       val bip32path = getBip32Path(wallet, address, sender)
-      assert(bip32path.path.length == 5 && bip32path.toString().startsWith("m/84'/1'/0'/0"))
+      assert(bip32path.path.size == 5 && bip32path.toString().startsWith("m/84'/1'/0'/0"))
       assert(computeBIP84Address(master.derivePrivateKey(bip32path).publicKey, Block.RegtestGenesisBlock.hash) == address)
 
       wallet.getChangeAddress(Some(AddressType.P2wpkh)).pipeTo(sender.ref)
       val changeAddress = sender.expectMsgType[String]
       val bip32ChangePath = getBip32Path(wallet, changeAddress, sender)
-      assert(bip32ChangePath.path.length == 5 && bip32ChangePath.toString().startsWith("m/84'/1'/0'/1"))
+      assert(bip32ChangePath.path.size == 5 && bip32ChangePath.toString().startsWith("m/84'/1'/0'/1"))
       assert(computeBIP84Address(master.derivePrivateKey(bip32ChangePath).publicKey, Block.RegtestGenesisBlock.hash) == changeAddress)
     }
   }
@@ -2100,13 +2100,13 @@ class BitcoinCoreClientWithEclairSignerSpec extends BitcoinCoreClientSpec {
       wallet.getReceiveAddress(Some(AddressType.P2tr)).pipeTo(sender.ref)
       val address = sender.expectMsgType[String]
       val bip32path = getBip32Path(wallet, address, sender)
-      assert(bip32path.path.length == 5 && bip32path.toString().startsWith("m/86'/1'/0'/0"))
+      assert(bip32path.path.size == 5 && bip32path.toString().startsWith("m/86'/1'/0'/0"))
       assert(computeBIP86Address(master.derivePrivateKey(bip32path).publicKey, Block.RegtestGenesisBlock.hash) == address)
 
       wallet.getChangeAddress(Some(AddressType.P2tr)).pipeTo(sender.ref)
       val changeAddress = sender.expectMsgType[String]
       val bip32ChangePath = getBip32Path(wallet, changeAddress, sender)
-      assert(bip32ChangePath.path.length == 5 && bip32ChangePath.toString().startsWith("m/86'/1'/0'/1"))
+      assert(bip32ChangePath.path.size == 5 && bip32ChangePath.toString().startsWith("m/86'/1'/0'/1"))
       assert(computeBIP86Address(master.derivePrivateKey(bip32ChangePath).publicKey, Block.RegtestGenesisBlock.hash) == changeAddress)
     }
   }

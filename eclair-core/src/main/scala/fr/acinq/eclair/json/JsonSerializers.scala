@@ -265,7 +265,7 @@ object TransactionSerializer extends MinimalSerializer({
 })
 
 object KeyPathSerializer extends MinimalSerializer({
-  case x: KeyPath => JString(x.keyPath.asString('h'))
+  case x: KeyPath => JString(x.asString('h'))
 })
 
 object TransactionWithInputInfoSerializer extends MinimalSerializer({

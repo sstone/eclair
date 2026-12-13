@@ -45,8 +45,8 @@ case class LocalChannelKeyManager(seed: ByteVector, chainHash: BlockHash) extend
 
   // We use the following prefix to derive channel funding keys from our seed.
   private val basePath = chainHash match {
-    case Block.LivenetGenesisBlock.hash => DeterministicWallet.hardened(47) :: DeterministicWallet.hardened(1) :: Nil
-    case _ => DeterministicWallet.hardened(46) :: DeterministicWallet.hardened(1) :: Nil
+    case Block.LivenetGenesisBlock.hash => KeyPath("47h/1h")
+    case _ => KeyPath("46h/1h")
   }
 
   /** We always generate a random key path for new channels, which ensures that each channel uses a unique key path. */
@@ -59,12 +59,12 @@ case class LocalChannelKeyManager(seed: ByteVector, chainHash: BlockHash) extend
   }
 
   override def channelKeys(channelConfig: ChannelConfig, fundingKeyPath: KeyPath): ChannelKeys = {
-    val fundingMasterKey = master.derivePrivateKey(basePath ++ fundingKeyPath.path)
+    val fundingMasterKey = master.derivePrivateKey(basePath append  fundingKeyPath)
     val commitmentMasterKey = if (channelConfig.hasOption(ChannelConfig.FundingPubKeyBasedChannelKeyPath)) {
       // Deterministic mode: use the funding public key itself to compute the key path for commitment keys.
       val fundingPublicKey = fundingMasterKey.derivePrivateKey(hardened(0)).publicKey
       val keyPath = ChannelKeyManager.keyPathFromPublicKey(fundingPublicKey)
-      master.derivePrivateKey(basePath ++ keyPath.path)
+      master.derivePrivateKey(basePath append keyPath)
     } else {
       // Legacy mode: we simply reuse the funding key path as our channel key path.
       // Note that this mode must never be used for new channels as it conflicts with splicing keys.
